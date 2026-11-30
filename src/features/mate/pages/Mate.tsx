@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import { Folder, Hourglass, Heart, User, Luggage } from "lucide-react";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -25,6 +27,7 @@ import "../styles/Mate.css";
 import type { MateTabKey } from "../components/MateTabs";
 import { isPostExpired } from "../hooks/mate.util";
 import { getAccessToken } from "../../../api/api";
+import { showAlert, showConfirm } from "../../../shared/dialog/dialog";
 
 export default function Mate() {
   const navigate = useNavigate();
@@ -161,12 +164,12 @@ export default function Mate() {
     const budget = parseInt(budgetString.replace(/,/g, ""));
 
     if (!startDate || !endDate) {
-      alert("날짜를 선택해주세요.");
+      void showAlert("날짜를 선택해주세요.");
       return;
     }
 
     if (!selectedTransport) {
-      alert("이동수단을 선택해주세요.");
+      void showAlert("이동수단을 선택해주세요.");
       return;
     }
 
@@ -205,7 +208,7 @@ export default function Mate() {
 
   const handleDeletePost = async (postId: number, e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
-    if (window.confirm("정말 삭제하시겠습니까?")) {
+    if (await showConfirm("정말 삭제하시겠습니까?", { danger: true, confirmText: "삭제" })) {
       await deletePost(postId);
     }
   };
@@ -247,11 +250,11 @@ export default function Mate() {
     (a) => String(a.status ?? "pending").toLowerCase() === "pending"
   ).length;
 
-  const TAB_BANNER: Record<Exclude<MateTabKey, 'all'>, [string, string, string]> = {
-    passed: ["📁", ">> PASSED ARCHIVE", "관심 없음으로 넘긴 글이에요. UNPASS를 누르면 목록에 다시 나와요."],
-    expired: ["⏳", ">> EXPIRED POSTS", "모집 기간이 끝난 글이에요. 내용만 볼 수 있어요."],
-    liked: ["💖", ">> MY WISHLIST", "찜한 글이에요. 마음에 드는 동행에게 신청해 보세요."],
-    my: ["👤", ">> MY OWN POSTS", "내가 쓴 모집 글이에요. 받은 신청은 RECEIVED에서 관리해요."],
+  const TAB_BANNER: Record<Exclude<MateTabKey, 'all'>, [ReactNode, string, string]> = {
+    passed: [<Folder size={20} />, "관심 없음 보관함", "관심 없음으로 넘긴 글이에요. '다시 보기'를 누르면 목록에 다시 나와요."],
+    expired: [<Hourglass size={20} />, "마감된 글", "모집 기간이 끝난 글이에요. 내용만 볼 수 있어요."],
+    liked: [<Heart size={20} />, "찜한 글", "찜한 글이에요. 마음에 드는 동행에게 신청해 보세요."],
+    my: [<User size={20} />, "내가 쓴 글", "내가 쓴 모집 글이에요. 받은 신청은 '받은 신청'에서 관리해요."],
   };
 
   const sortControl = (
@@ -306,7 +309,7 @@ export default function Mate() {
           active={activeTab}
           onChange={setActiveTab}
           counts={counts}
-          aside={<b className="mate-found">{displayedPosts.length} posts found</b>}
+          aside={<b className="mate-found">{displayedPosts.length}개의 글</b>}
         />
 
         {activeTab === 'all' ? (
@@ -349,7 +352,7 @@ export default function Mate() {
         ) : !visiblePosts || visiblePosts.length === 0 ? (
           <div className="mate-section">
             <div className="mate-empty">
-              <span className="mate-empty__icon" aria-hidden="true">🧳</span>
+              <span className="mate-empty__icon" aria-hidden="true"><Luggage size={28} className="tm-ico" /></span>
               <b>
                 {activeTab === 'passed' ? '넘긴 글이 없어요'
                 : activeTab === 'expired' ? '마감된 글이 없어요'
@@ -422,7 +425,7 @@ export default function Mate() {
               const app = receivedApplications.find(a => a.id === id);
               return app?.status || "pending";
           }}
-          onApprove={(id, postId, applicantId) => handleApplicationStatus(id, 'approve')}
+          onApprove={(id) => handleApplicationStatus(id, 'approve')}
           onReject={(id) => handleApplicationStatus(id, 'reject')}
           onClose={() => setShowReceivedModal(false)}
           onDeleteReceived={(applyId) => deleteReceivedApplication(applyId)}

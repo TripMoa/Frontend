@@ -7,6 +7,7 @@ import {
 } from "./mate.constants";
 import { getAccessToken } from "../../../api/api";
 import { useAuth } from "../../user/pages/AuthContext";
+import { showAlert } from "../../../shared/dialog/dialog";
 
 const API_BASE_URL = "http://localhost:8080/api";
 
@@ -219,7 +220,7 @@ export function useMate() {
       const data = await response.json();
 
       setReceivedApplications(data);
-    } catch (err) {
+    } catch {
     }
   }, [token]);
 
@@ -240,15 +241,15 @@ export function useMate() {
       const errorData = await response.json();
       
       if (response.ok) {
-        alert(type === 'approve' ? "승인되었습니다." : "거절되었습니다.");
+        void showAlert(type === 'approve' ? "승인되었습니다." : "거절되었습니다.");
         if (type === 'approve' && postId && onApproved) {
           onApproved(postId, applicantId);  // createRoom 호출은 Mate.tsx에서
         }
         fetchReceivedApplications();
       } else {
-        alert(errorData.message || "이미 처리가 완료된 신청서입니다.");
+        void showAlert(errorData.message || "이미 처리가 완료된 신청서입니다.");
       }
-    } catch (err) {
+    } catch {
     }
   };
 
@@ -261,7 +262,7 @@ export function useMate() {
       if(!response.ok) throw new Error("데이터 로딩 실패");
       const data = await response.json();
       setApplications(data);
-    } catch (err) {
+    } catch {
     }
   }, [token]);
 

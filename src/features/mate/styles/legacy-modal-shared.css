@@ -35,7 +35,7 @@
 }
 
 .mh-title {
-  font-family: "Share Tech Mono", monospace;
+  font-family: var(--tm-font);
   font-size: 18px;
   font-weight: bold;
 }
@@ -45,7 +45,7 @@
   border: 2px solid #fff;
   color: #fff;
   padding: 6px 12px;
-  font-family: "Share Tech Mono", monospace;
+  font-family: var(--tm-font);
   font-weight: bold;
   cursor: pointer;
   transition: 0.2s;

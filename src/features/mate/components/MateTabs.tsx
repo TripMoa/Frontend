@@ -11,11 +11,11 @@ interface Props {
 
 export function MateTabs({ active, onChange, counts, aside }: Props) {
   const tabs: { key: MateTabKey; label: string }[] = [
-    { key: 'all', label: 'ALL' },
-    { key: 'passed', label: 'PASSED' },
-    { key: 'expired', label: 'EXPIRED' },
-    { key: 'liked', label: 'LIKED' },
-    { key: 'my', label: 'MY' }
+    { key: 'all', label: '전체' },
+    { key: 'passed', label: '지난 글' },
+    { key: 'expired', label: '마감' },
+    { key: 'liked', label: '찜한 글' },
+    { key: 'my', label: '내 글' }
   ];
   return (
     <div className="mate-tabs2" role="tablist">
