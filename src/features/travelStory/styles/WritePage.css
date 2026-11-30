@@ -1,5 +1,5 @@
 .detail-page-container {
-  max-width: 1000px;
+  max-width: var(--tm-w-read);
   margin: 0 auto;
   padding: 0 20px;
 }
@@ -33,7 +33,7 @@
   flex-wrap: wrap;
   gap: var(--tm-gap-4);
   margin: 6px 0 18px;
-  padding: 0 48px 0 0; 
+  padding: 0;
   background: none;
   border: 0;
   box-shadow: none;
@@ -96,7 +96,7 @@
   padding: 0 5px;
   border: 1.5px solid var(--tm-paper);
   border-radius: 99px;
-  background: var(--tm-red);
+  background: var(--tm-red-strong);
   color: var(--tm-paper);
   font: 900 12px/1 var(--tm-font);
   font-variant-numeric: tabular-nums;
@@ -110,8 +110,8 @@
   height: var(--tm-h-btn);
   padding: 0 18px;
   border: var(--tm-bd-thin);
-  border-color: var(--tm-red);
-  background: var(--tm-red);
+  border-color: var(--tm-red-strong);
+  background: var(--tm-red-strong);
   color: var(--tm-paper);
   box-shadow: none;
   font: 800 var(--tm-fs-md)/1 var(--tm-font);
@@ -393,7 +393,7 @@
 
 /* 비어 있을 때 안내 문구 */
 .blog-editor-wysiwyg[data-empty="true"]::before {
-  content: '· 이미지는 최대 10장까지 업로드할 수 있으며, 본문 맨 위에 모아서 표시됩니다.\A· 이미지를 드래그하면 보일 위치를 조정할 수 있습니다.\A· 이미지 위에 마우스를 올리면 COVER 버튼이 나타납니다. 커버로 지정할 이미지를 선택하세요.\A· 이미지 우측 상단 버튼으로 삭제할 수 있습니다.';
+  content: '· 이미지는 최대 10장까지 업로드할 수 있으며, 본문 맨 위에 모아서 표시됩니다.\A· 이미지를 드래그하면 보일 위치를 조정할 수 있습니다.\A· 이미지 위에 마우스를 올리면 대표 버튼이 나타납니다. 대표 이미지로 지정할 사진을 선택하세요.\A· 이미지 우측 상단 버튼으로 삭제할 수 있습니다.';
   position: absolute;
   top: 16px;
   left: 18px;
@@ -645,4 +645,9 @@
   .slider-images-container { height: 300px; }
   .write-header-actions { width: 100%; }
   .write-publish-btn { margin-left: auto; }
+}
+
+/* 맨 위 돌아가기 버튼은 왼쪽 끝에 */
+.write-page-content > .tm-page-head__back {
+  align-self: flex-start;
 }

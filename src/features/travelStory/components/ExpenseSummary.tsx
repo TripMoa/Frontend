@@ -1,14 +1,15 @@
 import type { StoryExpenses } from "../../../api/stories.api";
 import "../styles/DetailPage.css";
+import { formatWon } from "../../../shared/utils/format";
 
 // TRAVEL LOG 카테고리 
 const TRAVEL_LOG_CATEGORIES: { key: keyof StoryExpenses; label: string }[] = [
-  { key: "food", label: "식비 (FOOD)" },
-  { key: "transportation", label: "교통 (TRANS)" },
-  { key: "accommodation", label: "숙소 (STAY)" },
-  { key: "shopping", label: "쇼핑 (SHOP)" },
-  { key: "attraction", label: "관광/티켓 (TICKET)" },
-  { key: "etc", label: "기타 (ETC)" },
+  { key: "food", label: "식비" },
+  { key: "transportation", label: "교통" },
+  { key: "accommodation", label: "숙소" },
+  { key: "shopping", label: "쇼핑" },
+  { key: "attraction", label: "관광/티켓" },
+  { key: "etc", label: "기타" },
 ];
 
 // 직접 입력 후기
@@ -20,7 +21,7 @@ const LEGACY_CATEGORIES: { key: keyof StoryExpenses; label: string }[] = [
   { key: "shopping", label: "쇼핑/기타" },
 ];
 
-const won = (n: number) => `${n.toLocaleString()}원`;
+const won = (n: number) => formatWon(n);
 
 /* 여행 경비 요약 */
 function ExpenseSummary({ expenses }: { expenses: StoryExpenses }) {
@@ -50,7 +51,7 @@ function ExpenseSummary({ expenses }: { expenses: StoryExpenses }) {
   if (total === 0) {
     return (
       <div className="detail-expense-row">
-        <span>TRAVEL LOG에 기록된 경비가 없어요</span>
+        <span>여행 기록에 담긴 경비가 없어요</span>
         <span />
       </div>
     );
