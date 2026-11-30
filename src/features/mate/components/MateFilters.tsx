@@ -119,7 +119,7 @@ export function MateFilters({
 
       {tags.length > 0 && (
         <div className="mate-tags">
-          <b className="mate-tabs2__label">TAGS</b>
+          <b className="mate-tabs2__label">태그</b>
           <button
             type="button"
             onClick={() => selectedTags.forEach((t) => toggleTag(t))}
