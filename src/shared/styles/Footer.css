@@ -1,0 +1,77 @@
+/* 사이트 공통 푸터 (tm-footer 위에 얹는 배치) */
+.app-footer {
+  margin-top: 0;
+  padding: 36px 28px 80px;   /* 아래는 왼쪽 아래에 떠 있는 채팅 버튼이 가리지 않게 비워 둠 */
+  text-align: left;
+}
+
+.app-footer__in {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--tm-gap-6);
+  max-width: var(--tm-w-wide);
+  margin: 0 auto;
+}
+
+.app-footer__brand p {
+  margin: 10px 0 0;
+  font: 600 var(--tm-fs-sm)/1.5 var(--tm-font);
+  color: var(--tm-mute);
+}
+
+.app-footer__links {
+  display: flex;
+  gap: var(--tm-gap-6);
+}
+
+.app-footer__group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 96px;
+}
+
+.app-footer__group b {
+  margin-bottom: 2px;
+  font: 800 var(--tm-fs-xs)/1.4 var(--tm-font);
+  letter-spacing: .1em;
+  color: var(--tm-ink);
+}
+
+.app-footer__group a {
+  font: 700 var(--tm-fs-sm)/1.5 var(--tm-font);
+  color: var(--tm-ink);
+  text-decoration: none;
+}
+
+.app-footer__group a:hover,
+.app-footer__group a:focus-visible {
+  text-decoration: underline wavy var(--tm-red);
+  text-underline-offset: 5px;
+  outline: 0;
+}
+
+.app-footer .tm-logo {
+  font-size: 20px;
+}
+
+.app-footer__copy {
+  max-width: var(--tm-w-wide);
+  margin: 28px auto 0;
+  padding-top: 14px;
+  border-top: var(--tm-bd-soft);
+  font: 600 var(--tm-fs-xs)/1.5 var(--tm-font);
+  color: var(--tm-mute);
+}
+
+@media (max-width: 700px) {
+  .app-footer {
+    padding: 28px 16px 80px;
+  }
+
+  .app-footer__in,
+  .app-footer__links {
+    flex-direction: column;
+    gap: var(--tm-gap-5);
+  }
+}
