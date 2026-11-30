@@ -102,7 +102,7 @@ function CustomSelect({
   );
 }
 
-function FilterSection({ filters, setFilters, selectedType, setSelectedType }: FilterSectionProps) {
+function FilterSection({ filters, setFilters }: FilterSectionProps) {
   const [travelStyles, setTravelStyles] = useState<TravelStyleOption[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -113,7 +113,7 @@ function FilterSection({ filters, setFilters, selectedType, setSelectedType }: F
         setIsLoading(true);
         const response = await getTravelStyles();
         setTravelStyles(response.data);
-      } catch (error) {
+      } catch {
         setTravelStyles([
           { id: 1, name: "힐링여행" },
           { id: 2, name: "액티비티" },
@@ -211,9 +211,9 @@ function FilterSection({ filters, setFilters, selectedType, setSelectedType }: F
 
       {/* TRAVEL STYLE */}
       <div className="filter-divider">
-        <b className="tm-toolbar__label filter-style-label">TRAVEL STYLE</b>
+        <b className="tm-toolbar__label filter-style-label">여행 스타일</b>
 
-        {isLoading && <span className="filter-loading">LOADING TAGS...</span>}
+        {isLoading && <span className="filter-loading">태그를 불러오는 중...</span>}
 
         {!isLoading && (
           <>

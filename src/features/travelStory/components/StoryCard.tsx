@@ -1,7 +1,9 @@
+import { Heart, Check } from "lucide-react";
 import { useState, useMemo, useEffect } from 'react';
 import '../styles/StoryCard.css';
 import type { Story } from '../../../api/stories.api';
 import { toggleLike as toggleLikeAPI, saveItinerary, unsaveItinerary } from '../../../api/stories.api';
+import { showAlert } from "../../../shared/dialog/dialog";
 
 interface StoryCardProps {
   story: Story;
@@ -75,7 +77,7 @@ function StoryCard({
       );
       setLikeCount(prev => Math.max(0, prev + (nowLiked ? 1 : -1)));
     } catch {
-      alert("로그인 후 좋아요를 누를 수 있어요.");
+      void showAlert("로그인 후 좋아요를 누를 수 있어요.");
     }
   };
 
@@ -92,7 +94,7 @@ function StoryCard({
         setFollowedStories(prev => [...prev, story.id]);
       }
     } catch {
-      alert("로그인 후 일정을 저장할 수 있어요.");
+      void showAlert("로그인 후 일정을 저장할 수 있어요.");
     }
   };
 
@@ -118,13 +120,6 @@ function StoryCard({
     return null;
   };
 
-  // 상대경로 URL을 절대경로로 변환
-  const normalizeImageUrl = (url: string) => {
-    if (!url) return "";
-    if (url.startsWith("http")) return url;
-    return `${import.meta.env.VITE_API_BASE_URL}${url.startsWith("/") ? "" : "/"}${url}`;
-  };
-
     const imageUrl = (() => {
       if (story.imageUrl && !story.imageUrl.includes('unsplash')) return story.imageUrl;
       const fromDesc = getImageFromDescription(story.description);
@@ -140,8 +135,8 @@ function StoryCard({
 
   // 카드 위 글 종류 표시
   const typeLabelMap: Record<string, string> = {
-    FREE: '자유글',
-    REVIEW: '리뷰',
+    FREE: '자유 여행기',
+    REVIEW: '후기',
   };
 
   const plainDescription = story.description
@@ -178,7 +173,7 @@ function StoryCard({
         </span>
         {/* 내 글이 비공개일 때만 */}
         {isMyStory && story.isPublic === false && (
-          <span className="tm-badge tm-badge--yellow story-card-private">PRIVATE</span>
+          <span className="tm-badge tm-badge--yellow story-card-private">비공개</span>
         )}
         <span className="story-card-views">{story.views || 0}</span>
       </div>
@@ -208,7 +203,7 @@ function StoryCard({
           className={`story-card-like ${isLiked ? 'is-on' : ''}`}
           aria-pressed={isLiked}
         >
-          {isLiked ? '♥' : '♡'} LIKES {likeCount}
+          <Heart size={14} className="tm-ico" fill={isLiked ? "currentColor" : "none"} aria-hidden="true" /> 좋아요 {likeCount}
         </button>
         <span>댓글 {story.comments || 0}</span>
         <span className="tm-grow" />
@@ -224,7 +219,7 @@ function StoryCard({
               className={`tm-btn tm-btn--sm ${isFollowed ? 'tm-btn--dark' : 'tm-btn--primary'}`}
               aria-pressed={isFollowed}
             >
-              {isFollowed ? 'SAVED ✓' : 'USE THIS ITINERARY'}
+              {isFollowed ? <>저장됨 <Check size={14} className="tm-ico" aria-hidden="true" /></> : '이 일정 사용하기'}
             </button>
           )}
           {isMyStory && (
