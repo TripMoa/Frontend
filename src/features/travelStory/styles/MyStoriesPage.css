@@ -2,7 +2,7 @@
 .mystories-header {
   position: relative;
   z-index: 1;
-  margin: 6px 0 24px;
+  margin: 0 0 24px;
   padding: 16px 4px;
   background: var(--tm-paper);
   border: 0;
@@ -12,9 +12,7 @@
 }
 
 .mystories-close-btn {
-  position: absolute;
-  top: -18px;
-  right: 0;
+  position: relative;
   z-index: 2;
   display: flex;
   align-items: center;

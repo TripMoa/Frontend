@@ -13,8 +13,7 @@
 .home-page .tm-home-piece--chat,
 .home-page .tm-home-piece--chat small,
 .home-page .tm-home-feat__no,
-.home-page .tm-home-feat__item h3,
-.home-page .tm-home-band h2 {
+.home-page .tm-home-feat__item h3 {
   line-height: normal;
 }
 
@@ -40,8 +39,7 @@
   font-family: "Gaegu", cursive;
 }
 
-.home-page .tm-home-feat__item p,
-.home-page .tm-home-band .tm-btn {
+.home-page .tm-home-feat__item p {
   font-size: 16px;
 }
 
@@ -105,10 +103,6 @@
 
   .home-page .tm-home-board {
     display: none;
-  }
-
-  .home-page .tm-home-band {
-    padding: 44px 16px;
   }
 }
 

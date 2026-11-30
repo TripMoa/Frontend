@@ -1,3 +1,4 @@
+import { Heart, Luggage, Check } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import type { Post, ApplicationRequest } from "../hooks/mate.types";
@@ -11,8 +12,9 @@ import "../styles/Mate.css";
 import "../styles/MateDetail.css";
 import { getApplicantAvatar } from "../../../shared/hooks/avatar";
 import { AvatarDisplay } from "../../../shared/components/AvatarDisplay";
-import { getAccessToken } from "../../../api/api";
 import { applyMatePost } from "../../../api/mate.api";
+import { showAlert } from "../../../shared/dialog/dialog";
+import { formatDate, formatWon } from "../../../shared/utils/format";
 
 export default function MateDetail() {
   const { postId } = useParams<{ postId: string }>();
@@ -28,8 +30,6 @@ export default function MateDetail() {
 
   const { userId, profile } = useAuth();
   const isAuthor = post?.author?.id === userId;
-  const token = getAccessToken();
-
   const {
     showLoginModal,
     showAdultModal,
@@ -62,7 +62,7 @@ export default function MateDetail() {
         } else {
           hasLoadedRef.current = false;
         }
-      } catch (err) {
+      } catch {
         hasLoadedRef.current = false;
       } finally {
         setIsLoading(false);
@@ -127,7 +127,7 @@ export default function MateDetail() {
       setApplyMessage("");
       
     } catch (error) {
-      alert(error instanceof Error ? error.message : "신청 중 오류가 발생했습니다.");
+      void showAlert(error instanceof Error ? error.message : "신청 중 오류가 발생했습니다.");
     }
   };
 
@@ -137,7 +137,7 @@ export default function MateDetail() {
         <button type="button" onClick={() => navigate("/mate")} className="mate-bt mate-bt--ghost mate-bt--sm mate-ph__back">
           ‹ 목록으로
         </button>
-        <h2 className="mate-ph__title">모집글 상세</h2>
+        <h1 className="mate-ph__title">모집글 상세</h1>
       </div>
     </div>
   );
@@ -162,7 +162,7 @@ export default function MateDetail() {
           {pageHead}
           <div className="mate-section">
             <div className="mate-empty">
-              <span className="mate-empty__icon" aria-hidden="true">🧳</span>
+              <span className="mate-empty__icon" aria-hidden="true"><Luggage size={28} className="tm-ico" /></span>
               <b>게시글을 찾을 수 없어요</b>
               삭제됐거나 주소가 잘못됐을 수 있어요
             </div>
@@ -180,9 +180,9 @@ export default function MateDetail() {
   const authorGender = post.author.gender ? getGenderPreferenceLabel(post.author.gender.toLowerCase()) : "";
 
   const applyArea = hasApplied ? (
-    <div className="mate-notice mate-notice--ok">✓ 신청이 완료되었습니다! 작성자가 승인하면 채팅에 참여할 수 있어요.</div>
+    <div className="mate-notice mate-notice--ok"><Check size={14} className="tm-ico" aria-hidden="true" /> 신청이 완료되었습니다! 작성자가 승인하면 채팅에 참여할 수 있어요.</div>
   ) : isAuthor ? (
-    <div className="mate-notice">내가 쓴 글에는 신청할 수 없어요. 받은 신청은 RECEIVED에서 관리해요.</div>
+    <div className="mate-notice">내가 쓴 글에는 신청할 수 없어요. 받은 신청은 '받은 신청'에서 관리해요.</div>
   ) : isExpire ? (
     <div className="mate-notice">모집이 종료된 게시글이에요.</div>
   ) : isFull ? (
@@ -222,11 +222,11 @@ export default function MateDetail() {
       <div className="mate-art">
         <div className="mate-art__main">
           <div className="mate-art__to">
-            <small>TO</small>
+            <small>여행지</small>
             <h1 className="mate-art__title">{post.destination}</h1>
           </div>
           <div className="mate-art__meta">
-            <span>TICKET NO. {post.id.toString().padStart(6, "0")}</span>
+            <span>글 번호 {post.id.toString().padStart(6, "0")}</span>
             <span aria-hidden="true">·</span>
             <span>조회 {post.viewsCount}</span>
             <span aria-hidden="true">·</span>
@@ -234,12 +234,12 @@ export default function MateDetail() {
           </div>
 
           <div className="mate-info">
-            <div><small>DEPARTURE</small><b>{post.startDate}</b></div>
-            <div><small>ARRIVAL</small><b>{post.endDate}</b></div>
-            <div><small>DURATION</small><b>{calculateDuration(post.startDate, post.endDate)}</b></div>
-            <div><small>SEAT</small><b>{post.currentParticipant}/{post.maxParticipant}</b></div>
-            <div><small>TRANSPORT</small><b>{getTransportLabel(post.transport)}</b></div>
-            <div><small>BUDGET</small><b>{post.budget.toLocaleString()}</b></div>
+            <div><small>출발</small><b>{formatDate(post.startDate)}</b></div>
+            <div><small>도착</small><b>{formatDate(post.endDate)}</b></div>
+            <div><small>기간</small><b>{calculateDuration(post.startDate, post.endDate)}</b></div>
+            <div><small>모집 인원</small><b>{post.currentParticipant}/{post.maxParticipant}</b></div>
+            <div><small>이동수단</small><b>{getTransportLabel(post.transport)}</b></div>
+            <div><small>예산</small><b>{formatWon(post.budget)}</b></div>
           </div>
 
           <div className="mate-prefs">
@@ -286,7 +286,7 @@ export default function MateDetail() {
 
           <div className="mate-card">
             <div className="mate-kv"><span className="mate-kv__k">모집 인원</span><span className="mate-kv__v">{post.currentParticipant} / {post.maxParticipant}명</span></div>
-            <div className="mate-kv"><span className="mate-kv__k">예산</span><span className="mate-kv__v">₩{post.budget.toLocaleString()}</span></div>
+            <div className="mate-kv"><span className="mate-kv__k">예산</span><span className="mate-kv__v">{formatWon(post.budget)}</span></div>
             <div className="mate-kv"><span className="mate-kv__k">이동수단</span><span className="mate-kv__v">{getTransportLabel(post.transport)}</span></div>
           </div>
 
@@ -297,7 +297,7 @@ export default function MateDetail() {
               className={`mate-bt ${isLiked ? "mate-bt--r" : ""}`}
               aria-pressed={isLiked}
             >
-              {isLiked ? "♥ 찜 취소" : "♡ 찜하기"}
+              <Heart size={14} className="tm-ico" fill={isLiked ? "currentColor" : "none"} aria-hidden="true" /> {isLiked ? "찜 취소" : "찜하기"}
             </button>
             <button type="button" className="mate-bt" onClick={() => navigate("/mate")}>‹ 목록으로</button>
           </div>
@@ -308,8 +308,8 @@ export default function MateDetail() {
 
     <ActionPromptModal
       open={showLoginModal}
-      title=">> LOGIN REQUIRED"
-      headline="Members Only"
+      title="로그인이 필요합니다"
+      headline="로그인 후 이용할 수 있어요"
       description="이 기능은 로그인 후 이용할 수 있습니다"
       cancelText="둘러보기"
       confirmText="로그인하기"
@@ -318,8 +318,8 @@ export default function MateDetail() {
     />
     <ActionPromptModal
       open={showAdultModal}
-      title=">> PROFILE INCOMPLETE"
-      headline="Complete Your Profile"
+      title="프로필 설정이 필요합니다"
+      headline="프로필을 먼저 완성해 주세요"
       description="성인 인증이 필요한 서비스입니다."
       cancelText="닫기"
       confirmText="프로필 설정하기"

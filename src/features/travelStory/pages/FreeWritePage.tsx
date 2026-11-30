@@ -6,6 +6,7 @@ import { getTravelStyles } from "../../../api/auth.api";
 import type { TravelStyleOption } from "../../../types/auth.types";
 import "../styles/travelStory.css";
 import "../styles/WritePage.css";
+import { showAlert } from "../../../shared/dialog/dialog";
 
 interface WritePageProps {
   goBack: () => void;
@@ -107,11 +108,11 @@ function FreeWritePage({
     const content = editorRef.current?.getContent()?.trim();
     const coverImage = editorRef.current?.getCoverImage();
 
-    if (!title) { alert("제목을 입력해주세요."); titleInput?.focus(); return; }
-    if (!content || content === "<br>") { alert("내용을 입력해주세요."); return; }
+    if (!title) { void showAlert("제목을 입력해주세요.").then(() => titleInput?.focus()); return; }
+    if (!content || content === "<br>") { void showAlert("내용을 입력해주세요."); return; }
 
     if (selectedTags.length === 0) {
-      alert("태그를 1개 이상 선택해주세요.");
+      void showAlert("태그를 1개 이상 선택해주세요.");
       return;
     }
 
@@ -127,45 +128,41 @@ function FreeWritePage({
     if (typeof onPublish === "function") {
       onPublish();
     } else {
-      alert("발행 기능에 문제가 발생했습니다. 페이지를 새로고침 해주세요.");
+      void showAlert("발행 기능에 문제가 발생했습니다. 페이지를 새로고침 해주세요.");
     }
   };
 
   return (
     <div className="detail-page-container">
       <div className="write-page-content">
+        <button
+          type="button"
+          className="tm-btn tm-btn--ghost tm-btn--sm tm-page-head__back"
+          onClick={() => {
+            if (hasContent()) { setShowConfirmModal(true); } else { goBack(); }
+          }}
+        >
+          ‹ 여행기
+        </button>
         <div className="write-header">
-          <button
-            onClick={(e) => {
-              e.preventDefault(); e.stopPropagation();
-              if (hasContent()) { setShowConfirmModal(true); } else { goBack(); }
-            }}
-            className="write-close-btn"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-              style={{ width: "24px", height: "24px", fill: "var(--tm-ink)", transition: "fill 0.12s", pointerEvents: "none" }}
-            >
-              <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
-            </svg>
-          </button>
 
           <h1 className="write-header-title">
-            {editingStory ? "EDIT STORY" : "WRITE NEW STORY"}
+            {editingStory ? "여행기 수정" : "여행기 쓰기"}
           </h1>
 
           <div className="write-header-actions">
             <div className="write-draft-btn-wrapper">
-              <button onClick={onSaveDraft} className="write-draft-btn">SAVE DRAFT</button>
+              <button onClick={onSaveDraft} className="write-draft-btn">임시저장</button>
               <div onClick={onOpenDraftModal} className="write-draft-badge">{drafts.length}</div>
             </div>
-            <button onClick={handlePublishClick} className="write-publish-btn">PUBLISH</button>
+            <button onClick={handlePublishClick} className="write-publish-btn">등록</button>
           </div>
         </div>
 
         <div className="write-form-container">
           {/* 제목 입력 */}
           <div className="write-title-section">
-            <label className="write-label">TITLE *</label>
+            <label className="write-label">제목 *</label>
             <input
               key={`title-${currentDraft?.id || editingStory?.id || "new"}`}
               type="text"
@@ -178,7 +175,7 @@ function FreeWritePage({
 
           {/* 여행 스타일 태그 선택 */}
           <div className="write-tags-section">
-            <label className="write-label">TRAVEL STYLE</label>
+            <label className="write-label">여행 스타일</label>
             <div className="write-tags-container">
               {travelStyles.map((tag) => (
                 <button

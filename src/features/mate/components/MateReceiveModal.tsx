@@ -1,8 +1,10 @@
+import { Inbox } from "lucide-react";
 import { useState } from "react";
 import type { ApplicationResponse, SelectedApplicant } from "../hooks/mate.types";
 import { isPostExpired } from "../hooks/mate.util.ts";
 import { getApplicantAvatar } from "../../../shared/hooks/avatar.ts";
 import { AvatarDisplay } from "../../../shared/components/AvatarDisplay.tsx";
+import { showConfirm } from "../../../shared/dialog/dialog";
 
 interface ReceivedModalProps {
   applications: ApplicationResponse[];
@@ -135,14 +137,14 @@ export function MateReceivedModal({
         aria-labelledby="mate-received-title"
       >
         <div className="tm-modal__head">
-          <h3 className="tm-modal__title" id="mate-received-title">RECEIVED · 받은 신청</h3>
+          <h3 className="tm-modal__title" id="mate-received-title">받은 신청</h3>
           <button type="button" className="mate-bt mate-bt--sm" onClick={onClose}>닫기</button>
         </div>
 
         <div className="tm-modal__body">
           {applications.length === 0 ? (
             <div className="mate-empty">
-              <span className="mate-empty__icon" aria-hidden="true">📬</span>
+              <span className="mate-empty__icon" aria-hidden="true"><Inbox size={28} className="tm-ico" /></span>
               <b>아직 받은 신청이 없어요</b>
               글을 올리면 여기서 신청을 확인할 수 있어요
             </div>
@@ -195,8 +197,8 @@ export function MateReceivedModal({
                         <button
                           type="button"
                           className="mate-x mate-x--neg"
-                          onClick={() => {
-                            if (window.confirm("이 신청을 삭제하시겠습니까?")) {
+                          onClick={async () => {
+                            if (await showConfirm("이 신청을 삭제하시겠습니까?", { danger: true, confirmText: "삭제" })) {
                               onDeleteReceived(String(app.id));
                             }
                           }}
@@ -212,9 +214,6 @@ export function MateReceivedModal({
           )}
         </div>
 
-        <div className="tm-modal__foot">
-          <button type="button" className="mate-bt" onClick={onClose}>닫기</button>
-        </div>
       </div>
     </div>
   );

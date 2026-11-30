@@ -65,7 +65,8 @@ export function useStompClient({
           try {
             const message: ChatMessage = JSON.parse(frame.body);
             onMessageRef.current(roomId, message);
-          } catch (err) {
+          } catch {
+            // Ignore malformed websocket messages and keep the subscription alive.
           }
         }
       );
@@ -119,7 +120,7 @@ export function useStompClient({
         subscriptionsRef.current.clear();
       },
 
-      onStompError: (frame) => {
+      onStompError: () => {
         updateStatus("error");
         // 인증 에러면 재연결 중지
         client.deactivate();

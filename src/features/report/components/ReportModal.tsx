@@ -1,15 +1,18 @@
 // src/features/report/components/ReportModal.tsx
+//
+// 신고 창 (여행기 댓글·게시글, 메이트, 채팅 공용). 디자인 기준의 모달(tm-overlay > tm-modal)을 쓴다.
 
 import { useState } from "react";
-import "../styles/ReportModal.css";
 
 interface ReportModalProps {
   show: boolean;
   onClose: () => void;
-  onSubmit: (reason: string, detail: string) => Promise<void> | void;
-  targetType?: "댓글" | "채팅";
+  onSubmit?: (reason: string, detail: string) => Promise<void> | void;
+  targetType?: "게시글" | "댓글" | "메이트" | "채팅";
   targetAuthor?: string;
   targetContent?: string;
+  /** 추가 설명 글자 수 제한 */
+  detailMaxLength?: number;
 }
 
 const REPORT_REASONS = [
@@ -24,9 +27,10 @@ function ReportModal({
   show,
   onClose,
   onSubmit,
-  targetType = "댓글",
+  targetType = "게시글",
   targetAuthor,
   targetContent,
+  detailMaxLength = 200,
 }: ReportModalProps) {
   const [selectedReason, setSelectedReason] = useState<string | null>(null);
   const [detail, setDetail] = useState("");
@@ -36,12 +40,13 @@ function ReportModal({
 
   if (!show) return null;
 
-  const reset = () => {
+  const handleClose = () => {
     setSelectedReason(null);
     setDetail("");
     setSubmitted(false);
     setError(null);
     setLoading(false);
+    onClose();
   };
 
   const handleSubmit = async () => {
@@ -51,108 +56,110 @@ function ReportModal({
     setError(null);
 
     try {
-      await onSubmit(selectedReason, detail.trim());
+      await onSubmit?.(selectedReason, detail.trim());
       setSubmitted(true);
-    } catch (err: any) {
-      const message =
-        err?.response?.data?.message || "신고 처리 중 오류가 발생했습니다.";
-      setError(message);
+    } catch (err: unknown) {
+      const message = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      setError(message || "신고 처리 중 오류가 발생했습니다.");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleClose = () => {
-    reset();
-    onClose();
-  };
-
   return (
-    <div className="report-overlay" onClick={handleClose}>
-      <div className="report-container" onClick={(e) => e.stopPropagation()}>
-        <div className="report-header">
-          <span className="report-title">{">>"} 신고하기</span>
-          <button className="report-close-btn" onClick={handleClose}>
-            CLOSE [X]
+    <div className="tm-overlay" onClick={handleClose}>
+      <div
+        className="tm-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label="신고하기"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="tm-modal__head">
+          <h3 className="tm-modal__title">신고하기</h3>
+          <button type="button" className="tm-btn tm-btn--sm" onClick={handleClose}>
+            닫기
           </button>
         </div>
 
         {submitted ? (
-          <div className="report-body">
-            <div className="report-done">
-              <p>신고가 접수되었습니다.</p>
-              <button className="report-btn-submit" onClick={handleClose}>
+          <>
+            <div className="tm-modal__body">
+              <div className="tm-confirm">
+                <p className="tm-confirm__headline">신고가 접수되었습니다.</p>
+              </div>
+            </div>
+            <div className="tm-modal__foot">
+              <button type="button" className="tm-btn tm-btn--primary" onClick={handleClose}>
                 확인
               </button>
             </div>
-          </div>
+          </>
         ) : (
-          <div className="report-body">
-            <p className="report-desc">{targetType} 신고 사유를 선택해주세요</p>
+          <>
+            <div className="tm-modal__body">
+              <p className="tm-hint">{targetType} 신고 사유를 선택해주세요</p>
 
-            {(targetAuthor || targetContent) && (
-              <div className="report-target-info">
-                {targetAuthor && (
-                  <div className="report-target-row">
-                    <span className="report-target-label">작성자</span>
-                    <span className="report-target-value">{targetAuthor}</span>
-                  </div>
-                )}
-
-                {targetContent && (
-                  <div className="report-target-row">
-                    <span className="report-target-label">내용</span>
-                    <span className="report-target-value">{targetContent}</span>
-                  </div>
-                )}
-              </div>
-            )}
-
-            <div className="report-reasons">
-              {REPORT_REASONS.map((reason) => (
-                <div
-                  key={reason}
-                  className={`report-reason-item ${
-                    selectedReason === reason ? "selected" : ""
-                  }`}
-                  onClick={() => setSelectedReason(reason)}
-                >
-                  <div className="report-radio" />
-                  <span className="report-reason-label">{reason}</span>
+              {(targetAuthor || targetContent) && (
+                <div className="tm-mt-2">
+                  {targetAuthor && (
+                    <div className="tm-kv">
+                      <span className="tm-kv__k">작성자</span>
+                      <span className="tm-kv__v">{targetAuthor}</span>
+                    </div>
+                  )}
+                  {targetContent && (
+                    <div className="tm-kv">
+                      <span className="tm-kv__k">내용</span>
+                      <span className="tm-kv__v">{targetContent}</span>
+                    </div>
+                  )}
                 </div>
-              ))}
+              )}
+
+              <div className="tm-choice-list tm-mt-2">
+                {REPORT_REASONS.map((reason) => (
+                  <label key={reason} className="tm-choice">
+                    <input
+                      type="radio"
+                      name="report-reason"
+                      checked={selectedReason === reason}
+                      onChange={() => setSelectedReason(reason)}
+                    />
+                    {reason}
+                  </label>
+                ))}
+              </div>
+
+              <div className="tm-field">
+                <label className="tm-label" htmlFor="report-detail">추가 설명 (선택)</label>
+                <textarea
+                  id="report-detail"
+                  className="tm-textarea"
+                  placeholder="신고 내용을 자세히 적어주세요..."
+                  value={detail}
+                  onChange={(e) => setDetail(e.target.value)}
+                  maxLength={detailMaxLength}
+                />
+              </div>
+
+              {error && <p className="tm-field__error">{error}</p>}
             </div>
 
-            <label className="report-detail-label">추가 설명 (선택)</label>
-            <textarea
-              className="report-detail"
-              placeholder="신고 내용을 자세히 적어주세요..."
-              value={detail}
-              onChange={(e) => setDetail(e.target.value)}
-              maxLength={500}
-            />
-
-            {error && <p className="report-error">{error}</p>}
-
-            <div className="report-footer">
-              <button
-                className="report-btn-cancel"
-                onClick={handleClose}
-                disabled={loading}
-              >
+            <div className="tm-modal__foot">
+              <button type="button" className="tm-btn" onClick={handleClose} disabled={loading}>
                 취소
               </button>
               <button
-                className={`report-btn-submit ${
-                  !selectedReason || loading ? "disabled" : ""
-                }`}
+                type="button"
+                className="tm-btn tm-btn--primary"
                 onClick={handleSubmit}
                 disabled={!selectedReason || loading}
               >
                 {loading ? "처리 중..." : "신고하기"}
               </button>
             </div>
-          </div>
+          </>
         )}
       </div>
     </div>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Shield, X } from "lucide-react";
+import { Shield } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useUserProfile } from "../hooks/useUserSetting";
 import { MODAL_MESSAGES } from "../hooks/User.constant";
@@ -253,16 +253,17 @@ export default function UserSettings() {
               <span>이용 제한</span>
             </div>
           )}
-          <button
-            className={styles.closeButton}
-            onClick={handleClose}
-            title="닫기"
-            type="button"
-          >
-            <X size={24} />
-          </button>
+          <div className={styles.backRow}>
+            <button
+              type="button"
+              className="tm-btn tm-btn--ghost tm-btn--sm"
+              onClick={handleClose}
+            >
+              ‹ 이전 화면
+            </button>
+          </div>
           <div className={styles.headerContent}>
-            <h1 className={styles.title}>MY PAGE</h1>
+            <h1 className={styles.title}>마이페이지</h1>
 
             <div className={styles.tabContainer}>
               {TABS.map((tab) => (

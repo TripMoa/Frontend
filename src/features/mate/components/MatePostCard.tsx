@@ -1,3 +1,4 @@
+import { Heart } from "lucide-react";
 import type { MouseEvent } from "react";
 import type { Post } from "../hooks/mate.types";
 import {
@@ -8,6 +9,7 @@ import {
 import { useAuth } from "../../user/pages/AuthContext";
 import { getApplicantAvatar } from "../../../shared/hooks/avatar";
 import { AvatarDisplay } from "../../../shared/components/AvatarDisplay";
+import { formatDate as formatDotDate, formatWon } from "../../../shared/utils/format";
 
 interface MatePostCardProps {
   post: Post;
@@ -39,7 +41,7 @@ export function MatePostCard({
   const { isAuthenticated } = useAuth();
 
   const formatDate = (dateString: string) => {
-    return dateString.slice(5).replace("-", ".");
+    return formatDotDate(dateString);
   };
 
   const transportDisplay = post.transport ? TRANSPORT_REVERSE_MAP[post.transport] || post.transport : "";
@@ -51,8 +53,8 @@ export function MatePostCard({
   const isMuted = isRemovedMode || isExpiredMode;
   const headline = post.content?.split("\n").find((line) => line.trim())?.trim() || `${post.destination} 동행 구해요`;
 
-  const badge = isRemovedMode ? <span className="mate-badge mate-badge--dark">PASSED</span>
-    : isExpiredMode ? <span className="mate-badge mate-badge--mute">EXPIRED</span>
+  const badge = isRemovedMode ? <span className="mate-badge mate-badge--dark">지난 글</span>
+    : isExpiredMode ? <span className="mate-badge mate-badge--mute">마감</span>
     : isAuthor ? <span className="mate-badge mate-badge--yellow">내 글</span>
     : isFull ? <span className="mate-badge mate-badge--danger">정원 마감</span>
     : null;
@@ -71,7 +73,7 @@ export function MatePostCard({
       aria-label={`${post.destination} 동행 글 보기`}
     >
       <div className="mate-tk__l">
-        <span>TO</span>
+        <span>여행지</span>
         <b className="mate-tk__dest">{post.destination}</b>
         <div className="mate-tk__host">
           <span className="mate-av mate-av--sm" aria-hidden="true">
@@ -88,12 +90,12 @@ export function MatePostCard({
         </div>
 
         <div className="mate-tk__f">
-          <div><small>DEPARTURE</small><b>{formatDate(post.startDate)}</b></div>
-          <div><small>ARRIVAL</small><b>{formatDate(post.endDate)}</b></div>
-          <div><small>SEAT</small><b>{post.currentParticipant}/{post.maxParticipant}</b></div>
-          <div><small>TICKET NO.</small><b>TM-{post.id.toString().padStart(6, "0")}</b></div>
-          {transportDisplay && <div><small>TRANSPORT</small><b>{transportDisplay}</b></div>}
-          <div><small>BUDGET</small><b>{post.budget.toLocaleString()}</b></div>
+          <div><small>출발</small><b>{formatDate(post.startDate)}</b></div>
+          <div><small>도착</small><b>{formatDate(post.endDate)}</b></div>
+          <div><small>모집 인원</small><b>{post.currentParticipant}/{post.maxParticipant}</b></div>
+          <div><small>글 번호</small><b>TM-{post.id.toString().padStart(6, "0")}</b></div>
+          {transportDisplay && <div><small>이동수단</small><b>{transportDisplay}</b></div>}
+          <div><small>예산</small><b>{formatWon(post.budget)}</b></div>
         </div>
 
         <div className="mate-tk__tags">
@@ -111,7 +113,7 @@ export function MatePostCard({
       <div className="mate-tk__r">
         <div className="mate-tk__stats">
           <span>조회 {post.viewsCount}</span>
-          <span>♥ {post.likesCount}</span>
+          <span><Heart size={13} className="tm-ico" fill="currentColor" aria-hidden="true" /> {post.likesCount}</span>
         </div>
 
         {isExpiredMode ? (
@@ -124,17 +126,17 @@ export function MatePostCard({
             className="mate-bt mate-bt--neg"
             onClick={(e) => onDelete?.(post.id, e)}
           >
-            DELETE
+            삭제
           </button>
         ) : (
           <>
             {isRemoved ? (
               <button type="button" className="mate-bt mate-bt--r" onClick={(e) => onRestore(post.id, e)}>
-                UNPASS
+                다시 보기
               </button>
             ) : (
               <button type="button" className="mate-bt mate-bt--r" onClick={(e) => onRemove(post.id, e)}>
-                PASS
+                관심 없음
               </button>
             )}
             <button
@@ -143,7 +145,7 @@ export function MatePostCard({
               onClick={(e) => onLike(post.id, e)}
               aria-pressed={isLiked}
             >
-              {isLiked ? "♥ 찜 취소" : "♡ LIKE"}
+              <Heart size={14} className="tm-ico" fill={isLiked ? "currentColor" : "none"} aria-hidden="true" /> {isLiked ? "찜 취소" : "찜하기"}
             </button>
           </>
         )}

@@ -201,7 +201,7 @@ export default function AccountSettingsTab({
         <div className={styles.adultVerifyBox}>
           {profile.ageVerificationStatus === "UNDERAGE" ? (
             <>
-              <p className={styles.verifyTitle}>🚫 만 19세 이상 이용 안내</p>
+              <p className={styles.verifyTitle}>만 19세 이상 이용 안내</p>
               <p className={styles.verifyDesc}>
                 입력하신 생년월일 기준으로 현재 서비스 이용이 제한됩니다.
               </p>
@@ -216,7 +216,7 @@ export default function AccountSettingsTab({
             </>
           ) : (
             <>
-              <p className={styles.verifyTitle}>🔞 만 19세 이상 이용 안내</p>
+              <p className={styles.verifyTitle}>만 19세 이상 이용 안내</p>
               <p className={styles.verifyDesc}>
                 트립모아는 안전한 동행 및 여행 계획 공유를 위해{" "}
                 <strong>성인 전용</strong>으로 운영됩니다.
@@ -272,7 +272,7 @@ export default function AccountSettingsTab({
             }
             type="button"
           >
-            FAQ
+            자주 묻는 질문
           </button>
 
           <button

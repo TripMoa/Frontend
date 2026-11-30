@@ -7,7 +7,6 @@ import type {
   OneOnOneChat,
   ChatMessage,
   CreateRoomRequest,
-  SendMessageRequest,
 } from "../features/chat/hooks/chat.types";
 import { getAccessToken } from "./api";
 

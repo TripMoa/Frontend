@@ -1,11 +1,13 @@
+import { AvatarGlyph } from "../../../shared/components/AvatarGlyph";
 import { useEffect, useState } from "react";
-import ReportModal from "../components/modals/ReportModal";
+import { ReportModal } from "../../report/components";
 import * as commentAPI from "../../../api/comments.api";
 import { getMyInfo } from "../../../api/auth.api";
 import { useAuth } from "../../user/pages/AuthContext";
 import { submitReport } from '../../../api/report.api';
 import "../styles/CommentSection.css";
 import Filter from "badwords-ko";
+import { formatDate } from "../../../shared/utils/format";
 const filter = new Filter();
 
 interface CommentSectionProps {
@@ -29,8 +31,6 @@ function CommentSection({
   const [error, setError] = useState<string | null>(null);
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [reportTargetId, setReportTargetId] = useState<number | null>(null);
-  const [openMoreId, setOpenMoreId] = useState<number | null>(null);
-
   useEffect(() => {
     if (!isAuthenticated) {
       setCurrentUser(null);
@@ -185,11 +185,11 @@ function CommentSection({
 
   return (
     <div className="comment-section">
-      <h3 className="comment-section-title">COMMENTS ({comments.length})</h3>
+      <h3 className="comment-section-title">댓글 ({comments.length})</h3>
 
       {error && <div className="comment-error">{error}</div>}
 
-      {loading && <div className="comment-loading">Loading...</div>}
+      {loading && <div className="comment-loading">불러오는 중...</div>}
 
       <div className="comments-list">
         {comments.map((comment) => {
@@ -207,14 +207,14 @@ function CommentSection({
                       setEditingContent(comment.content);
                     }}
                   >
-                    EDIT
+                    수정
                   </span>
                   <span>|</span>
                   <span
                     className="comment-action-btn delete"
                     onClick={() => setDeleteTarget(comment.id)}
                   >
-                    DELETE
+                    삭제
                   </span>
                 </div>
               )}
@@ -238,7 +238,7 @@ function CommentSection({
                       return <img src={a.profileImage} alt={displayName} />;
                     }
                     if (a?.avatarEmoji) {
-                      return <span style={{ fontSize: '18px' }}>{a.avatarEmoji}</span>;
+                      return <span style={{ fontSize: '18px' }}><AvatarGlyph value={a.avatarEmoji} /></span>;
                     }
                     return displayName?.charAt(0)?.toUpperCase() || '?';
                   })()}
@@ -251,8 +251,7 @@ function CommentSection({
                     )}
                   </div>
                   <div className="comment-date">
-                    {comment.date ||
-                      new Date(comment.createdAt).toLocaleDateString()}
+                    {formatDate(comment.date || comment.createdAt)}
                   </div>
                 </div>
               </div>
@@ -271,14 +270,14 @@ function CommentSection({
                       disabled={loading}
                       className="comment-btn save"
                     >
-                      {loading ? "SAVING..." : "SAVE"}
+                      {loading ? "저장 중..." : "저장"}
                     </button>
                     <button
                       onClick={() => setEditingId(null)}
                       disabled={loading}
                       className="comment-btn cancel"
                     >
-                      CANCEL
+                      취소
                     </button>
                   </div>
                 </>
@@ -307,7 +306,7 @@ function CommentSection({
           disabled={loading || !newComment.trim() || !isAuthenticated}
           className="comment-submit-btn"
         >
-          {loading ? "POSTING..." : "POST COMMENT"}
+          {loading ? "등록 중..." : "댓글 등록"}
         </button>
       </div>
 
@@ -335,41 +334,43 @@ function CommentSection({
       />
 
       {deleteTarget !== null && (
-        <div
-          className="comment-delete-modal-overlay"
-          onClick={() => setDeleteTarget(null)}
-        >
+        <div className="tm-overlay" onClick={() => setDeleteTarget(null)}>
           <div
-            className="comment-delete-modal"
+            className="tm-modal tm-modal--narrow"
+            role="alertdialog"
+            aria-modal="true"
+            aria-label="댓글 삭제"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="comment-modal-header">
-              <span className="comment-modal-title">댓글 삭제</span>
+            <div className="tm-modal__head">
+              <h3 className="tm-modal__title">댓글 삭제</h3>
             </div>
 
-            <div className="comment-modal-body">
-              <p className="comment-modal-message">
+            <div className="tm-modal__body">
+              <p className="tm-confirm__desc">
                 댓글을 삭제하시겠습니까?
                 <br />
                 삭제된 댓글은 복구할 수 없습니다.
               </p>
+            </div>
 
-              <div className="comment-modal-actions">
-                <button
-                  onClick={() => setDeleteTarget(null)}
-                  disabled={loading}
-                  className="comment-modal-btn cancel"
-                >
-                  취소
-                </button>
-                <button
-                  onClick={handleDeleteConfirm}
-                  disabled={loading}
-                  className="comment-modal-btn delete"
-                >
-                  {loading ? "삭제 중..." : "삭제"}
-                </button>
-              </div>
+            <div className="tm-modal__foot">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                disabled={loading}
+                className="tm-btn"
+              >
+                취소
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteConfirm}
+                disabled={loading}
+                className="tm-btn tm-btn--danger"
+              >
+                {loading ? "삭제 중..." : "삭제"}
+              </button>
             </div>
           </div>
         </div>

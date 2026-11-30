@@ -23,7 +23,6 @@ interface MyStoriesPageProps {
 
 function MyStoriesPage({
   goBack,
-  navigateToPage,
   handleStoryClick,
   handleEdit,
   handleDelete,
@@ -33,7 +32,6 @@ function MyStoriesPage({
   followedStories,
   setFollowedStories,
   setShowLikesModal,
-  setWriteType,
 }: MyStoriesPageProps) {
 
 
@@ -65,20 +63,22 @@ function MyStoriesPage({
 );
 
   return (
-    <div className="container">
+    <div className="tm-page">
+      <div className="tm-page-head">
+        <div className="tm-page-head__text">
+          <button
+            type="button"
+            className="tm-btn tm-btn--ghost tm-btn--sm tm-page-head__back"
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); goBack(); }}
+          >
+            ‹ 여행기
+          </button>
+          <h1 className="tm-page-head__title">내 여행기</h1>
+          <p className="tm-page-head__desc">내가 쓴 여행기와 저장한 일정을 한곳에서 볼 수 있어요.</p>
+        </div>
+      </div>
+
       <div className="mystories-header">
-        <button
-          onClick={(e) => { 
-            e.preventDefault(); 
-            e.stopPropagation(); 
-            goBack(); 
-          }}
-          className="mystories-close-btn"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style={{ width: '24px', height: '24px', fill: 'var(--tm-ink)' }}>
-            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
-          </svg>
-        </button>
 
 
         {/* 통계 카드 - 작성한 여행기 수, 총 조회수, 받은 좋아요 수, 저장한 일정 수 */}
@@ -131,7 +131,7 @@ function MyStoriesPage({
               </svg>
             </div>
             <div className="mystories-stat-value">{followedStories.length}</div>
-            <div className="mystories-stat-label">SAVED ITINERARIES</div>
+            <div className="mystories-stat-label">저장한 일정</div>
           </div>
         </div>
       </div>
@@ -181,7 +181,7 @@ function MyStoriesPage({
         <div className="bg-white p-12 text-center emptyState" style={{ marginTop: '40px' }}>
           <User className="w-16 h-16 mx-auto mb-4 text-black/30" />
           <p className="text-black/60 text-lg font-bold uppercase">
-            NO POSTS FOUND
+            글이 없어요
           </p>
         </div>
       )}

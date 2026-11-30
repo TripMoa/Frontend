@@ -89,7 +89,7 @@
 }
 
 .comment-action-btn.delete:hover {
-  color: var(--tm-red);
+  color: var(--tm-red-strong);
 }
 
 /* 작성자 줄 */
@@ -166,7 +166,7 @@
 }
 
 .comment-edit-textarea:focus {
-  border-color: var(--tm-red);
+  border-color: var(--tm-red-strong);
 }
 
 .comment-edit-actions {
@@ -197,8 +197,8 @@
 }
 
 .comment-btn.save:hover:not(:disabled) {
-  background: var(--tm-red);
-  border-color: var(--tm-red);
+  background: var(--tm-red-strong);
+  border-color: var(--tm-red-strong);
   transform: none;
 }
 
@@ -240,7 +240,7 @@
 }
 
 .comment-textarea:focus {
-  border-color: var(--tm-red);
+  border-color: var(--tm-red-strong);
 }
 
 .comment-textarea:disabled {
@@ -261,8 +261,8 @@
   height: var(--tm-h-btn);
   padding: 0 16px;
   border: var(--tm-bd-thin);
-  border-color: var(--tm-red);
-  background: var(--tm-red);
+  border-color: var(--tm-red-strong);
+  background: var(--tm-red-strong);
   color: var(--tm-paper);
   box-shadow: none;
   font: 800 var(--tm-fs-md)/1 var(--tm-font);
@@ -289,102 +289,6 @@
 .comment-report-btn:focus-visible {
   outline: 3px solid var(--tm-yellow);
   outline-offset: 2px;
-}
-
-/* ── 댓글 삭제 확인창 = tm-overlay > tm-modal--narrow ──────── */
-.comment-delete-modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 100000;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: var(--tm-overlay);
-}
-
-.comment-delete-modal {
-  width: min(400px, 100%);
-  background: var(--tm-paper);
-  border: var(--tm-bd-thin);
-  box-shadow: var(--tm-shadow-float);
-}
-
-.comment-modal-header {
-  padding: 14px 20px 10px;
-  background: var(--tm-paper);
-  color: var(--tm-ink);
-}
-
-.comment-modal-title {
-  font: 900 20px/1.3 var(--tm-font);
-  letter-spacing: -.03em;
-}
-
-.comment-modal-body {
-  padding: 4px 0 0;
-}
-
-.comment-modal-message {
-  margin: 0;
-  padding: 0 20px 16px;
-  color: var(--tm-mute);
-  font: 600 var(--tm-fs-md)/1.6 var(--tm-font);
-}
-
-/* = tm-modal__foot */
-.comment-modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--tm-gap-2);
-  padding: 12px 20px;
-  border-top: var(--tm-bd-soft);
-}
-
-/* 작성자 표시 = tm-badge--yellow */
-.comment-author-badge {
-  display: inline-block;
-  margin-left: 0;
-  padding: 0 7px;
-  border: 1px solid var(--tm-ink);
-  border-radius: 0;
-  background: var(--tm-yellow);
-  color: var(--tm-ink);
-  box-shadow: none;
-  font: 800 12px/1.6 var(--tm-font);
-  white-space: nowrap;
-}
-
-/* 확인창 버튼 = tm-btn */
-.comment-modal-btn {
-  height: var(--tm-h-btn);
-  padding: 0 16px;
-  border: var(--tm-bd-thin);
-  background: var(--tm-paper);
-  color: var(--tm-ink);
-  font: 800 var(--tm-fs-md)/1 var(--tm-font);
-  cursor: pointer;
-  transition: background var(--tm-ease), color var(--tm-ease), border-color var(--tm-ease);
-}
-
-.comment-modal-btn.cancel:hover:not(:disabled) {
-  background: var(--tm-ink);
-  color: var(--tm-paper);
-}
-
-/* 삭제 = tm-btn--danger */
-.comment-modal-btn.delete {
-  color: var(--tm-red);
-}
-
-.comment-modal-btn.delete:hover:not(:disabled) {
-  background: var(--tm-red);
-  border-color: var(--tm-red);
-  color: var(--tm-paper);
-}
-
-.comment-modal-btn:disabled {
-  opacity: .45;
-  cursor: not-allowed;
 }
 
 /* ── ••• 더보기 메뉴 (상세 화면 신고에서도 사용) ────────────── */
@@ -434,7 +338,7 @@
 /* = tm-dropdown__item--danger */
 .comment-more-option.danger {
   padding: 10px 14px;
-  color: var(--tm-red);
+  color: var(--tm-red-strong);
   font: 700 var(--tm-fs-md)/1.3 var(--tm-font);
   white-space: nowrap;
   cursor: pointer;
@@ -442,7 +346,7 @@
 
 .comment-more-option.danger:hover {
   background: var(--tm-yellow);
-  color: var(--tm-red);
+  color: var(--tm-red-strong);
 }
 
 /* 남의 댓글: 신고하기 (밑줄 글자 버튼) */
@@ -461,7 +365,7 @@
 }
 
 .comment-report-btn:hover {
-  color: var(--tm-red);
+  color: var(--tm-red-strong);
   opacity: 1;
 }
 

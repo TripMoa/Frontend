@@ -1,3 +1,4 @@
+import { MapPin, MessageCircle } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import type { OneOnOneChat } from "../hooks/chat.types";
 import type { Post, ApplicationResponse } from "../../mate/hooks/mate.types";
@@ -8,6 +9,7 @@ import { AvatarDisplay } from "../../../shared/components/AvatarDisplay";
 import { ReportModal } from "../../report/components";
 import { submitReport } from "../../../api/report.api";
 import "../styles/ChatSlide.css";
+import { showAlert, showConfirm } from "../../../shared/dialog/dialog";
 
 interface ChatSlideModalProps {
   isOpen: boolean;
@@ -40,8 +42,6 @@ export function ChatSlideModal({
   isOpen,
   onClose,
   oneOnOneChats,
-  allPosts,
-  myApplications,
   receivedApplications,
   onSendOneOnOneMessage,
   onCreateOneOnOneChat,
@@ -55,7 +55,7 @@ export function ChatSlideModal({
   const [activeTab, setActiveTab] = useState<TabType>("active");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { userId } = useAuth();
-  const [readMessageCounts, setReadMessageCounts] = useState<Record<string, number>>({});
+  const [, setReadMessageCounts] = useState<Record<string, number>>({});
   const [showReport, setShowReport] = useState(false);
 
   const handleClose = () => {
@@ -187,8 +187,8 @@ export function ChatSlideModal({
     }
   };
 
-  const handleLeaveChat = (chatId: string, chatName: string) => {
-    if (window.confirm(`"${chatName}" 채팅방을 나가시겠습니까?`)) {
+  const handleLeaveChat = async (chatId: string, chatName: string) => {
+    if (await showConfirm(`"${chatName}" 채팅방을 나가시겠습니까?`, { danger: true, confirmText: "나가기" })) {
       onLeaveOneOnOneChat(chatId);
       
       if (selectedChat && selectedChat.chat.id === chatId) {
@@ -240,7 +240,7 @@ export function ChatSlideModal({
       <span className="chat-rm__av">{avatarOf(null, item.otherUser.avatarEmoji)}</span>
       <div className="chat-rm__in">
         <div className="chat-rm__name"><span>{item.otherUser.name}</span>{badgeOf(item.type)}</div>
-        <span className="chat-rm__last">📍 {item.destination} · {item.startDate} – {item.endDate}</span>
+        <span className="chat-rm__last"><MapPin size={13} className="tm-ico" aria-hidden="true" /> {item.destination} · {item.startDate} – {item.endDate}</span>
       </div>
       <span className="chat-x chat-x--plain">시작 ›</span>
     </div>
@@ -288,7 +288,7 @@ export function ChatSlideModal({
           <div className="chat-lst">
             {allChatsEmpty && availableChats.length === 0 ? (
               <div className="chat-empty">
-                <span className="chat-empty__icon" aria-hidden="true">💬</span>
+                <span className="chat-empty__icon" aria-hidden="true"><MessageCircle size={28} className="tm-ico" /></span>
                 <b>아직 채팅이 없어요</b>
                 동행 신청이 승인되면 여기서 대화할 수 있어요
               </div>
@@ -335,7 +335,7 @@ export function ChatSlideModal({
                         <span>{otherUser.name}</span>
                         {badgeOf(chat.postAuthorId === userId ? "received" : "sent")}
                       </div>
-                      <span className="chat-rm__last">📍 {post.destination} · {post.startDate} – {post.endDate}</span>
+                      <span className="chat-rm__last"><MapPin size={13} className="tm-ico" aria-hidden="true" /> {post.destination} · {post.startDate} – {post.endDate}</span>
                       {lastMessage && <span className="chat-rm__last chat-rm__last--ink">{lastMessage.content}</span>}
                     </div>
                     <div className="chat-rm__side">
@@ -385,14 +385,14 @@ export function ChatSlideModal({
                 {avatarOf(otherUser.profileImage, otherUser.avatarEmoji, true)}
                 <span className="chat-h__t chat-h__t--room">
                   {otherUser.name}
-                  <small>📍 {selectedChat.post.destination}</small>
+                  <small><MapPin size={13} className="tm-ico" aria-hidden="true" /> {selectedChat.post.destination}</small>
                 </span>
                 <button type="button" className="chat-x chat-x--neg" onClick={() => setShowReport(true)}>신고</button>
                 <button type="button" className="chat-x" onClick={handleClose}>닫기</button>
               </div>
 
               {isExpiredChat && (
-                <div className="chat-ex">🕊️ 여행 기간이 종료되었습니다 · 이 채팅방은 더 이상 메시지를 보낼 수 없어요</div>
+                <div className="chat-ex">여행 기간이 종료되었습니다 · 이 채팅방은 더 이상 메시지를 보낼 수 없어요</div>
               )}
 
               <div className="chat-ms">
@@ -444,6 +444,7 @@ export function ChatSlideModal({
         <ReportModal
           show={showReport}
           targetType="채팅"
+          detailMaxLength={500}
           targetAuthor={getOtherUser(selectedChat.chat).name}
           onClose={() => setShowReport(false)}
           onSubmit={async (reason, detail) => {
@@ -454,7 +455,7 @@ export function ChatSlideModal({
               .at(-1);
 
             if (!targetMessage) {
-              alert("신고할 상대방 메시지가 없습니다.");
+              void showAlert("신고할 상대방 메시지가 없습니다.");
               return;
             }
 

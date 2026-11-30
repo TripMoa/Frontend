@@ -1,3 +1,4 @@
+import { Plane } from "lucide-react";
 import React, { type ReactNode } from 'react';
 import styles from './TicketInfo.module.css';
 
@@ -39,7 +40,7 @@ export const TicketInfo: React.FC<TicketInfoProps> = ({
                   <span className={styles.code}>{fromCode}</span>
                   {fromName && <span className={styles.name}>{fromName}</span>}
                 </div>
-                <div className={styles.plane}>✈</div>
+                <div className={styles.plane}><Plane size={24} className="tm-ico" aria-hidden="true" /></div>
                 <div className={styles.city}>
                   {toLabel && <span className={styles.label}>{toLabel}</span>}
                   <span className={styles.code}>{toCode}</span>

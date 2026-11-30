@@ -1,5 +1,7 @@
+import { Send } from "lucide-react";
 import type { MyApplication } from "../hooks/mate.types";
 import { isPostExpired } from "../hooks/mate.util";
+import { showConfirm } from "../../../shared/dialog/dialog";
 
 interface MateSentModalProps {
   applications: MyApplication[];
@@ -35,14 +37,14 @@ export function MateSentModal({
         aria-labelledby="mate-sent-title"
       >
         <div className="tm-modal__head">
-          <h3 className="tm-modal__title" id="mate-sent-title">MY SENT · 내가 보낸 신청</h3>
+          <h3 className="tm-modal__title" id="mate-sent-title">내가 보낸 신청</h3>
           <button type="button" className="mate-bt mate-bt--sm" onClick={onClose}>닫기</button>
         </div>
 
         <div className="tm-modal__body">
           {applications.length === 0 ? (
             <div className="mate-empty">
-              <span className="mate-empty__icon" aria-hidden="true">📨</span>
+              <span className="mate-empty__icon" aria-hidden="true"><Send size={28} className="tm-ico" /></span>
               <b>아직 보낸 신청이 없어요</b>
               마음에 드는 동행 글에서 신청해 보세요
             </div>
@@ -58,14 +60,14 @@ export function MateSentModal({
                       <span className="mate-li__title mate-li__title--lg">{app.postDestination}</span>
                       <span className={`mate-tag ${view.tag}`}>{view.label}</span>
                       <span className="mate-grow" />
-                      <span className="mate-li__hint">HOST: {app.postAuthorName}</span>
+                      <span className="mate-li__hint">작성자: {app.postAuthorName}</span>
                       {isPostExpired(app) && onDeleteSent && (
                         <button
                           type="button"
                           className="mate-x mate-x--neg"
-                          onClick={(e) => {
+                          onClick={async (e) => {
                             e.stopPropagation();
-                            if (window.confirm("이 신청을 삭제하시겠습니까?")) {
+                            if (await showConfirm("이 신청을 삭제하시겠습니까?", { danger: true, confirmText: "삭제" })) {
                               onDeleteSent(String(app.id));
                             }
                           }}
@@ -80,7 +82,7 @@ export function MateSentModal({
 
                     {status === "approved" && (
                       <div className="mate-ok">
-                        💬 채팅에 참여할 수 있어요 · 왼쪽 아래 채팅 버튼에서 열어요
+                        채팅에 참여할 수 있어요 · 왼쪽 아래 채팅 버튼에서 열어요
                       </div>
                     )}
                   </li>
@@ -90,9 +92,6 @@ export function MateSentModal({
           )}
         </div>
 
-        <div className="tm-modal__foot">
-          <button type="button" className="mate-bt" onClick={onClose}>닫기</button>
-        </div>
       </div>
     </div>
   );

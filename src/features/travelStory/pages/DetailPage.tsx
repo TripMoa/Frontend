@@ -1,8 +1,9 @@
+import { AvatarGlyph } from "../../../shared/components/AvatarGlyph";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import CommentSection from "../components/CommentSection";
 import { toggleLike as toggleLikeAPI } from "../../../api/stories.api";
 import { submitReport } from '../../../api/report.api';
-import ReportModal from "../components/modals/ReportModal";
+import { ReportModal } from "../../report/components";
 import "../styles/travelStory.css";
 import "../styles/DetailPage.css";
 import { createTrip } from "../../../api/trip.api";
@@ -15,6 +16,8 @@ import ExpenseSummary from "../components/ExpenseSummary";
 import { useAuth } from "../../user/pages/AuthContext";
 import { useAccessGuard } from "../../../shared/hooks/useAccessGuard";
 import { ActionPromptModal } from "../../../shared/components/ActionPromptModal";
+import { showAlert } from "../../../shared/dialog/dialog";
+import { formatDate, formatWon } from "../../../shared/utils/format";
 
 const showFirstSliderImage = (html: string) => {
   if (!html || typeof DOMParser === "undefined") return html;
@@ -64,8 +67,6 @@ function DetailPage({
   toggleFollow,
   incrementViews,
   currentUserId,
-  onEdit,
-  onDelete,
 }: DetailPageProps) {
   const { isAuthenticated } = useAuth();
   const { requireLogin, showLoginModal, closeLoginModal, moveToLogin } =
@@ -83,7 +84,7 @@ function DetailPage({
     story.isFollowed !== undefined
       ? story.isFollowed
       : followedStories.includes(story.id);
-  const [commentCount, setCommentCount] = useState(0);
+  const [, setCommentCount] = useState(0);
   const [liked, setLiked] = useState<boolean>(
     likedStories.includes(story.id) || (story.isLiked ?? false)
   );
@@ -93,7 +94,7 @@ function DetailPage({
   const [showReportMenu, setShowReportMenu] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
   const navigate = useNavigate();  
-  const [isCreatingTrip, setIsCreatingTrip] = useState(false);
+  const [isCreatingTrip] = useState(false);
   const [showTripModal, setShowTripModal] = useState(false);
   const [tripFormData, setTripFormData] = useState({
     title: "",
@@ -128,18 +129,7 @@ function DetailPage({
 
   const tags = getTravelStyles();
 
-  const displayDate =
-    story.date ||
-    (story.createdAt
-      ? new Date(story.createdAt)
-          .toLocaleDateString("ko-KR", {
-            year: "numeric",
-            month: "numeric",
-            day: "numeric",
-          })
-          .replace(/\. /g, ". ")
-          .replace(/\.$/, "")
-      : "");
+  const displayDate = formatDate(story.date || story.createdAt);
 
   // 일정 저장 메뉴 외부 클릭 시 닫기
   useEffect(() => {
@@ -181,7 +171,7 @@ function DetailPage({
     return (
       <div className="detail-avatar-placeholder"
         style={{ background: author.avatarColor || 'var(--tm-ink)', fontSize: '22px' }}>
-        {author.avatarEmoji}
+        <AvatarGlyph value={author.avatarEmoji} />
       </div>
     );
   }
@@ -339,8 +329,8 @@ function DetailPage({
     }
 
     navigate(`/workspace/${newTripId}`);
-  } catch (e) {
-    alert("여행 계획 생성에 실패했습니다.");
+  } catch {
+    void showAlert("여행 계획 생성에 실패했습니다.");
   } finally {
     setIsSubmittingTrip(false);
     setShowTripModal(false);
@@ -349,14 +339,11 @@ function DetailPage({
 
   return (
   <div className="detail-page-container">
+    <button type="button" className="tm-btn tm-btn--ghost tm-btn--sm tm-page-head__back" onClick={goBack}>
+      ‹ 여행기
+    </button>
     <div className="detail-page-content">
       <div className="detail-header">
-        <button onClick={goBack} className="detail-close-btn">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-            style={{ width: "24px", height: "24px", fill: "var(--tm-ink)" }}>
-            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
-          </svg>
-        </button>
 
         <div className="detail-header-left">
           <div className="detail-title-row">
@@ -386,7 +373,7 @@ function DetailPage({
           {story.type === 'REVIEW' && story.budget && (
             <div className="detail-info-chips">
               <div className="detail-chip">
-                {parseInt(story.budget).toLocaleString()}원
+                {formatWon(parseInt(story.budget))}
               </div>
             </div>
           )}
@@ -440,7 +427,7 @@ function DetailPage({
             </svg>
             <span>{likes}</span>
           </button>
-          <div className="detail-action-tooltip">LIKES</div>
+          <div className="detail-action-tooltip">좋아요</div>
         </div>
 
         {story.type === 'REVIEW' && (
@@ -455,17 +442,17 @@ function DetailPage({
                 <line x1="5" y1="12" x2="19" y2="12" />
               </svg>
             </button>
-            <div className="detail-action-tooltip">USE THIS ITINERARY</div>
+            <div className="detail-action-tooltip">이 일정 사용하기</div>
             {showItineraryMenu && (
               <div className="itinerary-menu">
                 <button className="itinerary-menu-item"
                   onClick={() => { toggleFollow(story.id); setShowItineraryMenu(false); }}>
-                  {isFollowed ? "목록에서 제거" : "SAVED ITINERARIES에 저장"}
+                  {isFollowed ? "목록에서 제거" : "저장한 일정에 담기"}
                 </button>
                 <button className="itinerary-menu-item"
                   onClick={handleUseItinerary}
                   disabled={isCreatingTrip}>
-                  {isCreatingTrip ? "생성 중..." : "USE THIS ITINERARY"}
+                  {isCreatingTrip ? "생성 중..." : "이 일정 사용하기"}
                 </button>
               </div>
             )}
@@ -473,7 +460,7 @@ function DetailPage({
         )}
 
         <div className="detail-date-info">
-          <div className="detail-views-text">{story.views} VIEWS</div>
+          <div className="detail-views-text">조회 {story.views}</div>
           <div className="detail-created-date">{displayDate}</div>
         </div>
       </div>

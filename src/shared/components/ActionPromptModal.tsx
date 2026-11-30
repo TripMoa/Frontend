@@ -1,7 +1,8 @@
 // src/shared/components/ActionPromptModal.tsx
+//
+// 확인·안내 창. 디자인 기준의 좁은 모달(tm-overlay > tm-modal--narrow)을 그대로 쓴다.
 
 import type { ReactNode } from "react";
-import "../styles/ActionPromptModal.css";
 
 interface ActionPromptModalProps {
   open: boolean;
@@ -32,44 +33,38 @@ export function ActionPromptModal({
 
   return (
     <div
-      className="action-prompt-overlay active"
+      className="tm-overlay"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
-        className="action-prompt-window"
-        onMouseDown={(e) => e.stopPropagation()}
+        className="tm-modal tm-modal--narrow"
+        role="alertdialog"
+        aria-modal="true"
+        aria-label={title}
       >
-        <div className="action-prompt-header">
-          <span className="action-prompt-title">{title}</span>
+        <div className="tm-modal__head">
+          <h3 className="tm-modal__title">{title}</h3>
         </div>
 
-        <div className="action-prompt-body">
-          <p className="action-prompt-headline">{headline}</p>
-          <p className="action-prompt-description">{description}</p>
-
-          {children && <div className="action-prompt-extra">{children}</div>}
-
-          <div className="action-prompt-buttons">
-            {!hideCancel && (
-              <button
-                onClick={onClose}
-                className="action-prompt-cancel-btn"
-                type="button"
-              >
-                {cancelText}
-              </button>
-            )}
-
-            <button
-              onClick={onConfirm}
-              className="action-prompt-confirm-btn"
-              type="button"
-            >
-              {confirmText}
-            </button>
+        <div className="tm-modal__body">
+          <div className="tm-confirm">
+            <p className="tm-confirm__headline">{headline}</p>
+            <p className="tm-confirm__desc">{description}</p>
           </div>
+          {children}
+        </div>
+
+        <div className="tm-modal__foot">
+          {!hideCancel && (
+            <button type="button" className="tm-btn" onClick={onClose}>
+              {cancelText}
+            </button>
+          )}
+          <button type="button" className="tm-btn tm-btn--primary" onClick={onConfirm}>
+            {confirmText}
+          </button>
         </div>
       </div>
     </div>
