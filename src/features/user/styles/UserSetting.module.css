@@ -18,7 +18,7 @@
 /* 한 장 카드 = tm-center__card (그림자 없음) */
 .ticket {
   width: 100%;
-  max-width: 700px;
+  max-width: var(--tm-w-narrow);
   padding: 28px 30px;
   box-sizing: border-box;
   background: var(--tm-paper);
@@ -83,7 +83,7 @@
 .restrictedBadge {
   position: absolute;
   top: 6px;
-  left: 0;
+  right: 0;   /* 왼쪽 위는 돌아가기 버튼 자리 */
   display: flex;
   align-items: center;
   gap: 4px;
@@ -126,7 +126,7 @@
 }
 
 .tabItem:hover {
-  color: var(--tm-red);
+  color: var(--tm-red-strong);
 }
 
 .activeTab,
@@ -250,7 +250,7 @@
 }
 
 .required {
-  color: var(--tm-red);
+  color: var(--tm-red-strong);
 }
 
 .input {
@@ -423,8 +423,8 @@
 }
 
 .primaryButton:hover:not(:disabled) {
-  background: var(--tm-red);
-  border-color: var(--tm-red);
+  background: var(--tm-red-strong);
+  border-color: var(--tm-red-strong);
 }
 
 .primaryButton:disabled {
@@ -455,8 +455,8 @@
   height: 48px;
   margin-top: 18px;
   border: var(--tm-bd-thin);
-  border-color: var(--tm-red);
-  background: var(--tm-red);
+  border-color: var(--tm-red-strong);
+  background: var(--tm-red-strong);
   color: var(--tm-paper);
   font: 800 var(--tm-fs-md)/1 var(--tm-font);
   cursor: pointer;
@@ -496,7 +496,7 @@
 }
 
 .accordionHeader:hover .sectionTitle {
-  color: var(--tm-red);
+  color: var(--tm-red-strong);
 }
 
 .accordionHeader .sectionTitle {
@@ -659,7 +659,7 @@
 }
 
 .switch input:checked + .slider {
-  background: var(--tm-red);
+  background: var(--tm-red-strong);
 }
 
 .switch input:checked + .slider:before {
@@ -801,8 +801,8 @@
 }
 
 .supportBtnPrimary:hover {
-  background: var(--tm-red);
-  border-color: var(--tm-red);
+  background: var(--tm-red-strong);
+  border-color: var(--tm-red-strong);
 }
 
 /* === 회원 탈퇴 = tm-btn--danger === */
@@ -816,15 +816,15 @@
   height: 48px;
   border: var(--tm-bd-thin);
   background: var(--tm-paper);
-  color: var(--tm-red);
+  color: var(--tm-red-strong);
   font: 800 var(--tm-fs-md)/1 var(--tm-font);
   cursor: pointer;
   transition: background var(--tm-ease), color var(--tm-ease), border-color var(--tm-ease);
 }
 
 .dangerButton:hover {
-  background: var(--tm-red);
-  border-color: var(--tm-red);
+  background: var(--tm-red-strong);
+  border-color: var(--tm-red-strong);
   color: var(--tm-paper);
 }
 
@@ -951,124 +951,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* === 모달 = tm-overlay > tm-modal ===
-   (앱 머리글보다 위에 떠야 해서 z-index 는 기존 값 유지) */
-.modalOverlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: var(--tm-overlay);
-}
-
-.modalContent {
-  position: relative;
-  width: min(450px, 100%);
-  padding: 28px 24px 20px;
-  box-sizing: border-box;
-  background: var(--tm-paper);
-  border: var(--tm-bd-thin);
-  box-shadow: var(--tm-shadow-float);
-  font-family: var(--tm-font);
-}
-
-.modalCloseBtn {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  padding: 4px;
-  border: 0;
-  background: none;
-  color: var(--tm-ink);
-  cursor: pointer;
-}
-
-.modalCloseBtn:hover {
-  color: var(--tm-red);
-}
-
-.modalIcon {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 14px;
-}
-
-.modalIcon svg {
-  width: 48px;
-  height: 48px;
-  color: var(--tm-ok);
-}
-
-.modalIcon.danger svg {
-  color: var(--tm-danger);
-}
-
-/* 모달 안 .danger 는 회원 탈퇴 구역 선이 붙지 않게 */
-.modalIcon.danger {
-  padding-top: 0;
-  border-top: 0;
-}
-
-.modalTitle {
-  margin: 0 0 8px;
-  font: 900 20px/1.3 var(--tm-font);
-  letter-spacing: -.03em;
-  text-align: center;
-}
-
-.modalText {
-  margin: 0 0 20px;
-  font: 600 var(--tm-fs-md)/1.6 var(--tm-font);
-  color: var(--tm-mute);
-  text-align: center;
-}
-
-.modalButtons {
-  display: flex;
-  gap: 8px;
-}
-
-.modalCancelBtn,
-.modalConfirmBtn,
-.modalDangerBtn {
-  height: var(--tm-h-btn);
-  padding: 0 16px;
-  border: var(--tm-bd-thin);
-  font: 800 var(--tm-fs-md)/1 var(--tm-font);
-  cursor: pointer;
-  transition: background var(--tm-ease), color var(--tm-ease), border-color var(--tm-ease);
-}
-
-/* = tm-btn */
-.modalCancelBtn {
-  flex: 1;
-  background: var(--tm-paper);
-  color: var(--tm-ink);
-}
-
-.modalCancelBtn:hover {
-  background: var(--tm-ink);
-  color: var(--tm-paper);
-}
-
-/* = tm-btn--primary */
-.modalConfirmBtn,
-.modalDangerBtn {
-  flex: 2;
-  border-color: var(--tm-red);
-  background: var(--tm-red);
-  color: var(--tm-paper);
-}
-
-.modalConfirmBtn:hover,
-.modalDangerBtn:hover {
-  border-color: var(--tm-ink);
-  background: var(--tm-ink);
-}
-
 /* === 소셜 브랜드 색 (소셜 아이콘에만) === */
 .kakao {
   background-color: var(--tm-kakao) !important;
@@ -1121,4 +1003,15 @@
     display: inline-flex;
     margin-bottom: 8px;
   }
+}
+
+/* 한글 문장이 단어 중간에서 끊기지 않게 */
+.keepAll {
+  word-break: keep-all;
+}
+
+/* 맨 위 돌아가기 줄 */
+.backRow {
+  margin-bottom: 8px;
+  text-align: left;
 }

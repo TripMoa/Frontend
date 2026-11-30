@@ -251,7 +251,7 @@
 .tm-suggest__item { display: block; width: 100%; padding: 10px 12px; border: 0; border-bottom: var(--tm-bd-soft); background: none; text-align: left; font: 700 var(--tm-fs-md)/1.4 var(--tm-font); cursor: pointer; }
 .tm-suggest__item:hover { background: var(--tm-yellow); }
 .tm-rating { display: inline-flex; align-items: center; gap: 3px; font: 800 var(--tm-fs-sm)/1 var(--tm-font); color: #b36b00; }
-.tm-rating::before { content: "⭐"; font-size: 13px; }
+.tm-rating::before { content: "★"; font-size: 13px; }
 
 .tm-place-card { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--tm-paper); border: 1px solid #bdbdbd; border-left: 5px solid var(--tm-cat, var(--tm-line)); }
 .tm-place-card__main { flex: 1; min-width: 0; }

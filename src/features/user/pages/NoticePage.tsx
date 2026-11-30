@@ -1,6 +1,6 @@
 // src/features/user/pages/NoticePage.tsx
 
-import { Bell, ChevronLeft, Megaphone } from "lucide-react";
+import { Bell, Megaphone } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import styles from "../styles/UserSetting.module.css";
 
@@ -19,125 +19,44 @@ export default function NoticePage() {
   };
 
   return (
-    <div className={styles.page}>
-      <div className={styles.ticket}>
-        <div className={styles.header}>
+    <div className="tm-page tm-page--narrow">
+      <div className="tm-page-head">
+        <div className="tm-page-head__text">
           <button
             type="button"
-            className={styles.closeButton}
+            className="tm-btn tm-btn--ghost tm-btn--sm tm-page-head__back"
             onClick={handleBack}
-            title="뒤로가기"
           >
-            <ChevronLeft size={24} />
+            ‹ 마이페이지
           </button>
+          <h1 className="tm-page-head__title">공지사항</h1>
+          <p className="tm-page-head__desc">TripMoa의 서비스 소식과 운영 안내를 확인할 수 있는 공간입니다.</p>
+        </div>
+      </div>
 
-          <div className={styles.headerContent}>
-            <h1 className={styles.title}>공지사항</h1>
-            <p className={styles.desc} style={{ marginTop: "8px" }}>
-              TripMoa의 서비스 소식과 운영 안내를 확인할 수 있는 공간입니다.
-            </p>
+      <section>
+        <div className="tm-empty">
+          <span className="tm-empty__icon" aria-hidden="true">
+            <Bell size={28} className="tm-ico" />
+          </span>
+          <div className="tm-empty__title">공지사항 준비 중</div>
+          <div className={styles.keepAll}>
+            현재 TripMoa 공지사항 기능을 정리하고 있습니다. 서비스 업데이트, 점검 일정,
+            주요 변경사항을 이곳에서 가장 먼저 안내드릴 예정입니다.
           </div>
         </div>
 
-        <section className={styles.section}>
-          <div
-            style={{
-              border: "1px solid #e5e7eb",
-              borderRadius: "16px",
-              padding: "24px",
-              background: "#fff",
-              boxShadow: "0 8px 24px rgba(15, 23, 42, 0.04)",
-            }}
-          >
-            <div
-              style={{
-                width: "56px",
-                height: "56px",
-                borderRadius: "50%",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                margin: "0 auto 16px",
-                background: "#f4f7fb",
-              }}
-            >
-              <Bell size={28} />
-            </div>
-
-            <h2
-              style={{
-                textAlign: "center",
-                fontSize: "20px",
-                fontWeight: 700,
-                marginBottom: "10px",
-              }}
-            >
-              공지사항 페이지 준비 중
-            </h2>
-
-            <p
-              style={{
-                textAlign: "center",
-                color: "#6b7280",
-                lineHeight: 1.6,
-                marginBottom: "20px",
-              }}
-            >
-              현재 TripMoa 공지사항 기능을 정리하고 있습니다.
-              <br />
-              서비스 업데이트, 점검 일정, 주요 변경사항을
-              <br />
-              이곳에서 가장 먼저 안내드릴 예정입니다.
-            </p>
-
-            <div
-              style={{
-                display: "grid",
-                gap: "12px",
-                marginBottom: "20px",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  gap: "10px",
-                  alignItems: "center",
-                  padding: "14px 16px",
-                  borderRadius: "12px",
-                  background: "#f9fafb",
-                }}
-              >
-                <Megaphone size={18} />
-                <span>서비스 점검 및 업데이트 안내 제공 예정</span>
-              </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  gap: "10px",
-                  alignItems: "center",
-                  padding: "14px 16px",
-                  borderRadius: "12px",
-                  background: "#f9fafb",
-                }}
-              >
-                <Bell size={18} />
-                <span>주요 기능 변경 및 운영 정책 공지 예정</span>
-              </div>
-            </div>
-
-            <div style={{ display: "flex", justifyContent: "center" }}>
-              <button
-                type="button"
-                className={styles.primaryButton}
-                onClick={handleBack}
-              >
-                계정 및 설정으로 돌아가기
-              </button>
-            </div>
-          </div>
-        </section>
-      </div>
+        <ul className="tm-list">
+          <li className="tm-list__item">
+            <Megaphone size={18} aria-hidden="true" />
+            <span className="tm-list__title">서비스 점검 및 업데이트 안내 제공 예정</span>
+          </li>
+          <li className="tm-list__item">
+            <Bell size={18} aria-hidden="true" />
+            <span className="tm-list__title">주요 기능 변경 및 운영 정책 공지 예정</span>
+          </li>
+        </ul>
+      </section>
     </div>
   );
 }

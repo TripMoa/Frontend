@@ -28,7 +28,7 @@ const ProtectedRoute = () => {
             justifyContent: "center",
             height: "60vh",
             gap: "1.2rem",
-            fontFamily: "monospace",
+            fontFamily: "var(--tm-font)",
           }}
         >
           {/* 스피너 */}
@@ -52,7 +52,7 @@ const ProtectedRoute = () => {
               animation: "blink 1.4s ease-in-out infinite",
             }}
           >
-            AUTHENTICATING...
+            로그인 확인 중...
           </span>
         </div>
       </>
@@ -65,7 +65,7 @@ const ProtectedRoute = () => {
         to="/login"
         replace
         state={{
-          from: location.pathname,
+          from: `${location.pathname}${location.search}${location.hash}`,
           message: "로그인 이후 이용 가능합니다.",
         }}
       />
