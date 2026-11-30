@@ -1,5 +1,6 @@
 // src/features/workspace/components/expense/CalendarPopover.tsx
 
+import { X } from "lucide-react";
 import React from "react";
 
 function ymd(d: Date) {
@@ -69,8 +70,8 @@ const CalendarPopover: React.FC<CalendarPopoverProps> = ({
           ▶
         </button>
 
-        <button type="button" className="day-x" onClick={onClose}>
-          ✕
+        <button type="button" className="day-x" onClick={onClose} aria-label="닫기">
+          <X size={16} aria-hidden="true" />
         </button>
       </div>
 

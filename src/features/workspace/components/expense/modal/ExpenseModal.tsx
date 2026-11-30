@@ -923,12 +923,12 @@ const ExpenseModal: React.FC<Props> = ({
                     </div>
                   ))}
                 </div>
-                <div className="tm-kv"><span>총액</span><b>{fmt(total)}원</b></div>
-                <div className="tm-kv"><span>분할 합계</span><b>{fmt(splitSum)}원</b></div>
+                <div className="tm-kv"><span>총액</span><b>₩ {fmt(total)}</b></div>
+                <div className="tm-kv"><span>분할 합계</span><b>₩ {fmt(splitSum)}</b></div>
                 <div className="tm-kv">
                   <span>차이</span>
                   <b className={diff === 0 ? "ws-pos" : "ws-neg"}>
-                    {diff >= 0 ? fmt(diff) : `-${fmt(Math.abs(diff))}`}원
+                    {diff >= 0 ? `₩ ${fmt(diff)}` : `-₩ ${fmt(Math.abs(diff))}`}
                   </b>
                 </div>
                 {splitError && <div className="tm-field__error">분할 합계가 총액과 같아야 해요.</div>}
@@ -995,7 +995,7 @@ const ExpenseModal: React.FC<Props> = ({
                   </div>
                   {splitMode === "EQUAL" && participants.length > 0 && (
                     <p className="ws-aidesc ws-expm__warn">
-                      {participants.map((p) => `${p.member} ${fmt(p.amount)}원`).join(" · ")}
+                      {participants.map((p) => `${p.member} ₩ ${fmt(p.amount)}`).join(" · ")}
                     </p>
                   )}
                 </div>

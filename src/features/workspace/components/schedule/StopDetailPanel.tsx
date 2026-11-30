@@ -11,6 +11,8 @@ import type { VoucherResponse } from "../../../../types/voucher.types";
 import type { ExpenseItem } from "../../hooks/expense.ui.types";
 import { CATEGORY_COLOR } from "../../hooks/schedule.constants";
 import PlanControls from "./PlanControls";
+import { showConfirm } from "../../../../shared/dialog/dialog";
+import { formatWon } from "../../../../shared/utils/format";
 
 const MAX_MEMO = 1000;
 
@@ -190,9 +192,9 @@ const StopDetailPanel: React.FC<Props> = ({
                       type="button"
                       role="menuitem"
                       className="tm-dropdown__item tm-dropdown__item--danger"
-                      onClick={() => {
+                      onClick={async () => {
                         closeMenu();
-                        if (window.confirm(`‘${node.title}’을(를) 일정에서 뺄까요?`)) onDelete();
+                        if (await showConfirm(`‘${node.title}’을(를) 일정에서 뺄까요?`, { danger: true, confirmText: "빼기" })) onDelete();
                       }}
                     >
                       일정에서 빼기…
@@ -308,13 +310,13 @@ const StopDetailPanel: React.FC<Props> = ({
               {expenses.map((e) => (
                 <div key={e.id} className="tm-kv">
                   <span>{e.title || e.storeName}</span>
-                  <b>{e.cost.toLocaleString()}원</b>
+                  <b>{formatWon(e.cost)}</b>
                 </div>
               ))}
               {expenses.length > 1 && (
                 <div className="tm-kv tm-kv--total">
                   <span>합계</span>
-                  <b>{totalCost.toLocaleString()}원</b>
+                  <b>{formatWon(totalCost)}</b>
                 </div>
               )}
               <div className="tm-row tm-gap-2 tm-mt-2">

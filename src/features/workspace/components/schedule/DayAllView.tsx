@@ -600,7 +600,7 @@ const DayAllView: React.FC<DayAllViewProps> = ({
 
       <ActionPromptModal
         open={isUndoConfirmOpen}
-        title="UNDO AI SCHEDULE"
+        title="AI 일정 되돌리기"
         headline="AI 일정을 이전 상태로 되돌릴까요?"
         description={`${undoState.status?.actorNickname ?? "누군가"}님이 AI로 다시 만들기 직전의 일정으로 돌아가요. 다시 만들어진 일정은 사라지고, 되돌린 뒤에는 이 작업을 취소할 수 없어요. 다시 만들 때 일정에서 빠졌던 장소에 걸려 있던 지출·바우처 연결은 복원되지 않아요(지출·바우처 자체는 그대로예요).`}
         cancelText="취소"

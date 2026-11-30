@@ -5,6 +5,7 @@
 // ODsay 이용 조건: 결과가 보이는 곳에 "powered by www.ODsay.com" 문구를 그대로 표기한다(수정·다른 로고와 결합 금지).
 
 import React from "react";
+import { formatWon } from "../../../../../shared/utils/format";
 
 export interface TransitStep {
   type: "walk" | "subway" | "bus";
@@ -131,7 +132,7 @@ const TransitDetailModal: React.FC<Props> = ({
               {result.routes.map((r, i) => (
                 <div key={i} className="ws-tr__route">
                   <span className="ws-when__l">
-                    {i === 0 ? "가장 빠른 경로" : `경로 ${i + 1}`} · {r.total_time}분 · {r.payment.toLocaleString()}원 · 환승 {r.transfers}회
+                    {i === 0 ? "가장 빠른 경로" : `경로 ${i + 1}`} · {r.total_time}분 · {formatWon(r.payment)} · 환승 {r.transfers}회
                   </span>
                   <div className="ws-sett ws-sett--tight">
                     {r.steps.map((s, si) => (

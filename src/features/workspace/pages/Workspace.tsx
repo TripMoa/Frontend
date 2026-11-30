@@ -4,7 +4,6 @@ import { useEffect } from "react";
 import "../styles/layout.css";
 import {
   WorkspaceCoreProvider,
-  useWorkspaceCore,
 } from "../hooks/useWorkspaceCore";
 
 import WorkspaceLayout from "../components/layout/WorkspaceLayout";
@@ -16,15 +15,6 @@ import { useNotices } from "../hooks/useNotices";
    Provider 내부 실제 UI
 ========================= */
 const WorkspaceContent: React.FC = () => {
-  const { activeView } = useWorkspaceCore();
-
-  // timeline 포함 모든 뷰가 2열 (오른쪽 사이드바 미사용)
-  const isTwoColumn =
-    activeView === "timeline" ||
-    activeView === "expenses" ||
-    activeView === "voucher" ||
-    activeView === "notice";
-
   const noticeStore = useNotices();
 
   return (

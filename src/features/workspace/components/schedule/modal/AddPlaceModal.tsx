@@ -1,4 +1,5 @@
 //src\features\workspace\components\schedule\modal\AddPlaceModal.tsx
+import { Check } from "lucide-react";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useNaverMap } from "../../../hooks/useNaverMap";
 import { searchPlaces } from "../../../../../api/place.api";
@@ -389,7 +390,7 @@ const AddPlaceModal: React.FC<AddPlaceModalProps> = ({
                                   className="tm-dropdown__item"
                                   onClick={() => updateResultCategory(place.id, cat)}
                                 >
-                                  {cat}{cat === place.category ? " ✓" : ""}
+                                  {cat}{cat === place.category ? <> <Check size={14} className="tm-ico" aria-hidden="true" /></> : null}
                                 </button>
                               ))}
                             </div>

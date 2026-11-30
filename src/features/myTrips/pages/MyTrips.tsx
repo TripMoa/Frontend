@@ -187,6 +187,7 @@ export default function MyTrips() {
         <div className="tm-page-head">
           <div className="tm-page-head__text">
             <h1 className="tm-page-head__title">내 여행</h1>
+            <p className="tm-page-head__desc">여행 일정과 경비, 동행을 한곳에서 관리해 보세요.</p>
           </div>
           <div className="tm-page-head__actions">
             <button type="button" className="tm-btn" onClick={openJoinModal}>

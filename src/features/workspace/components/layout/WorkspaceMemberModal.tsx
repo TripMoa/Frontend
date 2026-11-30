@@ -334,9 +334,6 @@ const WorkspaceMemberModal: React.FC<WorkspaceMemberModalProps> = ({
             </div>
           </div>
 
-          <div className="tm-modal__foot">
-            <button type="button" className="tm-btn" onClick={onClose}>닫기</button>
-          </div>
         </div>
       </div>
 

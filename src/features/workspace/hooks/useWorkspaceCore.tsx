@@ -16,6 +16,7 @@ import {
 } from "../../../api/trip.api";
 import type { TripMemberResponse } from "../../../types/trip.types";
 import type { NoticeGroupResponse } from "../../../types/notice.types";
+import { showAlert, showConfirm, showPrompt } from "../../../shared/dialog/dialog";
 
 export type WorkspaceViewType = "timeline" | "expenses" | "voucher" | "notice";
 export type NoticeColor = "white" | "yellow" | "blue" | "green";
@@ -252,7 +253,7 @@ const useWorkspaceCoreInternal = (): WorkspaceCoreState => {
     if (!Number.isFinite(tripId) || tripId <= 0) return;
     let name: string | null = "새 공지사항";
     while (true) {
-      name = prompt("추가할 공지 그룹 이름을 입력하세요.", name || "");
+      name = await showPrompt("추가할 공지 그룹 이름을 입력하세요.", { title: "공지 그룹 추가", defaultValue: name || "" });
       if (name === null) return;
       const trimmed = name.trim();
       if (!trimmed) return;
@@ -261,7 +262,7 @@ const useWorkspaceCoreInternal = (): WorkspaceCoreState => {
           (g) => normalizeName(g.name) === normalizeName(trimmed),
         )
       ) {
-        alert("이미 존재하는 이름입니다.");
+        await showAlert("이미 존재하는 이름입니다.");
         continue;
       }
       try {
@@ -270,7 +271,7 @@ const useWorkspaceCoreInternal = (): WorkspaceCoreState => {
         setCurrentNoticeGroupId(response.data.groupId);
         setActiveView("notice");
       } catch {
-        alert("공지 그룹 생성에 실패했습니다.");
+        void showAlert("공지 그룹 생성에 실패했습니다.");
       }
       return;
     }
@@ -282,7 +283,7 @@ const useWorkspaceCoreInternal = (): WorkspaceCoreState => {
     if (!target || target.isDefault) return;
     let newName: string | null = target.name;
     while (true) {
-      newName = prompt("이름을 변경하세요:", newName || "");
+      newName = await showPrompt("이름을 변경하세요.", { title: "공지 그룹 이름 변경", defaultValue: newName || "" });
       if (newName === null) return;
       const trimmed = newName.trim();
       if (!trimmed || trimmed === target.name) return;
@@ -293,14 +294,14 @@ const useWorkspaceCoreInternal = (): WorkspaceCoreState => {
             normalizeName(g.name) === normalizeName(trimmed),
         )
       ) {
-        alert("이미 존재하는 이름입니다.");
+        await showAlert("이미 존재하는 이름입니다.");
         continue;
       }
       try {
         await renameNoticeGroupApi(tripId, groupId, { name: trimmed });
         await reloadNoticeGroups();
       } catch {
-        alert("공지 그룹 이름 수정에 실패했습니다.");
+        void showAlert("공지 그룹 이름 수정에 실패했습니다.");
       }
       return;
     }
@@ -310,12 +311,12 @@ const useWorkspaceCoreInternal = (): WorkspaceCoreState => {
     if (!Number.isFinite(tripId) || tripId <= 0) return;
     const target = noticeGroups.find((g) => g.groupId === groupId);
     if (!target || target.isDefault) return;
-    if (!confirm("정말 삭제하시겠습니까?")) return;
+    if (!(await showConfirm("정말 삭제하시겠습니까?", { danger: true, confirmText: "삭제" }))) return;
     try {
       await deleteNoticeGroupApi(tripId, groupId);
       await reloadNoticeGroups();
     } catch {
-      alert("공지 그룹 삭제에 실패했습니다.");
+      void showAlert("공지 그룹 삭제에 실패했습니다.");
     }
   };
 
