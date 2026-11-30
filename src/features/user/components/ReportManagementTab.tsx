@@ -1,10 +1,12 @@
 // src/features/user/components/ReportManagementTab.tsx
 
+import { TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getMyReportHistory } from "../../../api/report.api";
 import type { MyReportHistoryResponse } from "../../../types";
 import styles from "../styles/UserSetting.module.css";
 import { ActionPromptModal } from "../../../shared/components/ActionPromptModal";
+import { formatDate } from "../../../shared/utils/format";
 
 const locationLabel = {
   COMMENT: "댓글",
@@ -114,7 +116,7 @@ export default function ReportManagementTab() {
                 </td>
                 <td>{report.reason}</td>
                 <td>
-                  {new Date(report.reportedAt).toLocaleDateString("ko-KR")}
+                  {formatDate(report.reportedAt)}
                 </td>
               </tr>
             ))}
@@ -168,7 +170,7 @@ export default function ReportManagementTab() {
 
           <div className={styles.importantNote}>
             <p className={styles.noteTitle}>
-              ⚠️ 여행 계획(Trip) 관련 중요 공지
+              <TriangleAlert size={16} className="tm-ico" aria-hidden="true" /> 여행 계획 관련 중요 공지
             </p>
             <p className={styles.noteText}>
               여행 계획 내에서 신고가 누적될 경우,{" "}
