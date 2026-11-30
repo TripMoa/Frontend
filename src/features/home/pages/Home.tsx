@@ -81,11 +81,6 @@ export default function Home() {
     }
   };
 
-  const goToForm = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    destinationRef.current?.focus({ preventScroll: true });
-  };
-
   return (
     <div className="tm-home tm-grid-bg home-page">
       <div className="home-wrap">
@@ -109,7 +104,7 @@ export default function Home() {
                   id="home-destination"
                   type="text"
                   className={`tm-input ${destinationMissing ? "tm-input--error" : ""}`}
-                  placeholder="예: 도쿄, 제주도, 뉴욕..."
+                  placeholder="예: 제주도, 부산, 강릉..."
                   value={destination}
                   aria-invalid={destinationMissing || undefined}
                   onChange={(e) => {
@@ -157,7 +152,7 @@ export default function Home() {
 
               {errorMessage && (
                 <p className="tm-notice tm-notice--danger home-form-error" role="alert">
-                  ⚠ {errorMessage}
+                  {errorMessage}
                 </p>
               )}
             </form>
@@ -167,14 +162,14 @@ export default function Home() {
             <div className="tm-home-piece tm-home-piece--ticket">
               <span className="tm-home-tape" />
               <div className="r1"><span>BOARDING · 3명</span><span>11.12</span></div>
-              <b>ICN → KIX</b>
+              <b>GMP → CJU</b>
               <div className="dash" />
-              <div className="r1"><span>오사카 3박 4일</span><span>SEAT: 아무데나</span></div>
+              <div className="r1"><span>제주 3박 4일</span><span>SEAT: 아무데나</span></div>
             </div>
             <div className="tm-home-stamp">D-14<br />설렘</div>
-            <div className="tm-home-piece tm-home-piece--sticky">민: 오사카성은<br />무조건 가야 함!!</div>
-            <div className="tm-home-piece tm-home-piece--polar"><i /><span>타코야키 🐙</span></div>
-            <div className="tm-home-piece tm-home-piece--chat"><small>지</small>환전은 누가 해?</div>
+            <div className="tm-home-piece tm-home-piece--sticky">민: 성산일출봉<br />무조건<br />가야 함!!</div>
+            <div className="tm-home-piece tm-home-piece--polar"><i /><span>흑돼지 구이</span></div>
+            <div className="tm-home-piece tm-home-piece--chat"><small>지</small>렌터카는 누가 해?</div>
           </div>
         </section>
 
@@ -189,11 +184,6 @@ export default function Home() {
           ))}
         </section>
       </div>
-
-      <section className="tm-home-band">
-        <h2>이번엔 <mark>같이</mark> 짜자</h2>
-        <button type="button" className="tm-btn" onClick={goToForm}>무료로 시작하기</button>
-      </section>
 
       <ActionPromptModal
         open={showLoginModal}
