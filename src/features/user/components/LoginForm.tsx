@@ -19,8 +19,8 @@ export const LoginForm: React.FC = () => {
     }
   }, []);
 
-  const goOAuth = () => {
-    window.location.href = `${import.meta.env.VITE_API_BASE_URL}/oauth2/authorization/google`;
+  const goOAuth = (provider: "google" | "kakao" | "naver") => {
+    window.location.href = `${import.meta.env.VITE_API_BASE_URL}/oauth2/authorization/${provider}`;
   };
 
   const recent = (provider: string) =>
@@ -28,7 +28,7 @@ export const LoginForm: React.FC = () => {
 
   return (
     <div className={styles.social}>
-      <button type="button" className={`tm-btn ${styles.btn}`} onClick={goOAuth}>
+      <button type="button" className={`tm-btn ${styles.btn}`} onClick={() => goOAuth("google")}>
         <svg className={styles.mark} viewBox="0 0 24 24" aria-hidden>
           {/* Google 마크 (브랜드 4색) */}
           <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -40,7 +40,7 @@ export const LoginForm: React.FC = () => {
         {recent("google")}
       </button>
 
-      <button type="button" className={`tm-btn ${styles.btn}`} onClick={goOAuth}>
+      <button type="button" className={`tm-btn ${styles.btn}`} onClick={() => goOAuth("kakao")}>
         <svg className={styles.mark} viewBox="0 0 24 24" aria-hidden>
           {/* 카카오 말풍선 마크 */}
           <path fill="var(--tm-kakao)" stroke="var(--tm-ink)" strokeWidth="1.2" d="M12 3c5.799 0 10.5 3.664 10.5 8.185 0 4.52-4.701 8.184-10.5 8.184a13.5 13.5 0 0 1-1.727-.11l-4.408 2.883c-.501.265-.678.236-.472-.413l.892-3.678c-2.88-1.46-4.785-3.99-4.785-6.866C1.5 6.665 6.201 3 12 3z" />
@@ -49,7 +49,7 @@ export const LoginForm: React.FC = () => {
         {recent("kakao")}
       </button>
 
-      <button type="button" className={`tm-btn ${styles.btn}`} onClick={goOAuth}>
+      <button type="button" className={`tm-btn ${styles.btn}`} onClick={() => goOAuth("naver")}>
         <svg className={styles.mark} viewBox="0 0 24 24" aria-hidden>
           {/* 네이버 N 마크 */}
           <path fill="var(--tm-naver)" d="M16.273 12.845L7.376 0H0v24h7.727V11.155L16.624 24H24V0h-7.727v12.845z" />

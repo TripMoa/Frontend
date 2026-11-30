@@ -1,3 +1,5 @@
+import { AvatarGlyph } from "./AvatarGlyph";
+import { Plus, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -71,7 +73,7 @@ export default function Header() {
       {profile.profileType === "CUSTOM" && profile.profileImage ? (
         <img src={profile.profileImage} alt="" />
       ) : (
-        profile.avatarEmoji || "😊"
+        <AvatarGlyph value={profile.avatarEmoji} />
       )}
     </span>
   );
@@ -126,7 +128,7 @@ export default function Header() {
               aria-controls={MENU_ID}
               onClick={() => setMenuOpenedAt(path)}
             >
-              MENU ＋
+              메뉴 <Plus size={16} className="tm-ico" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -147,23 +149,23 @@ export default function Header() {
           <div className="tm-menu-overlay__head">
             <b>TRIPMOA</b>
             <button ref={menuCloseRef} type="button" className="tm-menu-close" onClick={() => closeMenu()}>
-              닫기 ✕
+              닫기 <X size={16} className="tm-ico" aria-hidden="true" />
             </button>
           </div>
 
-          <div className="tm-menu-group">MY TRIP</div>
+          <div className="tm-menu-group">여행</div>
           <Link to="/mytrips" className="tm-menu-link" onClick={handleMyTripClick}>내 여행</Link>
 
-          <div className="tm-menu-group">COMMUNITY</div>
+          <div className="tm-menu-group">커뮤니티</div>
           <Link to="/mate" className="tm-menu-link" onClick={() => setMenuOpenedAt(null)}>동행 찾기</Link>
           <Link to="/travelstory" className="tm-menu-link" onClick={() => setMenuOpenedAt(null)}>여행기</Link>
 
-          <div className="tm-menu-group">ME</div>
+          <div className="tm-menu-group">내 정보</div>
           {isAuthenticated ? (
             <>
               <button type="button" className="tm-menu-link" onClick={handleMyPageClick}>마이페이지</button>
               <Link to="/notice" className="tm-menu-link" onClick={() => setMenuOpenedAt(null)}>공지사항</Link>
-              <Link to="/faq" className="tm-menu-link" onClick={() => setMenuOpenedAt(null)}>FAQ</Link>
+              <Link to="/faq" className="tm-menu-link" onClick={() => setMenuOpenedAt(null)}>자주 묻는 질문</Link>
               <button type="button" className="tm-menu-link" onClick={handleLogout}>로그아웃</button>
             </>
           ) : (
