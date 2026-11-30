@@ -19,6 +19,7 @@ import type { NaverMapObject } from "../../hooks/naverMapTypes";
 import { apiMessage } from "../../hooks/apiError";
 import type { VoucherResponse } from "../../../../types/voucher.types";
 import type { ExpenseItem } from "../../hooks/expense.ui.types";
+import { formatWon } from "../../../../shared/utils/format";
 
 interface PlaceInfo {
   name: string;
@@ -762,7 +763,7 @@ const DayDetailView: React.FC<DayDetailViewProps> = ({
               이동 약 {nodes[travelPopover.idx].travelMinutes}분 <span className="tm-hint">(추정)</span>
             </div>
             {nodes[travelPopover.idx].travelPayment != null && (
-              <div>요금 {nodes[travelPopover.idx].travelPayment!.toLocaleString()}원</div>
+              <div>요금 {formatWon(nodes[travelPopover.idx].travelPayment!)}</div>
             )}
             {nodes[travelPopover.idx].travelTransfer != null && (
               <div>환승 {nodes[travelPopover.idx].travelTransfer}회</div>

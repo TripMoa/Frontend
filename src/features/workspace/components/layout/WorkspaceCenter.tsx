@@ -1,5 +1,6 @@
 // src/features/workspace/components/layout/WorkspaceCenter.tsx
 
+import { Sparkles } from "lucide-react";
 import React, { useState, useMemo, useEffect } from "react";
 
 import { useNavigate, useParams } from "react-router-dom";
@@ -72,8 +73,6 @@ const WorkspaceCenter: React.FC<Props> = ({ noticeStore }) => {
   const [isMemberModalOpen, setIsMemberModalOpen] = useState(false);
   // 일정(전체) 화면의 [장소 추가 · AI 일정 생성] 버튼이 DAY 탭 줄 오른쪽 끝에 들어갈 자리
   const [tabActionsEl, setTabActionsEl] = useState<HTMLDivElement | null>(null);
-  const [isPrivacyModalOpen, setIsPrivacyModalOpen] = useState(false);
-
   const [noticeModal, setNoticeModal] = useState({
     open: false,
     title: "",
@@ -245,7 +244,6 @@ const WorkspaceCenter: React.FC<Props> = ({ noticeStore }) => {
     toggle,
     openEdit: openTripEdit,
     closeEdit,
-    togglePrivacy,
     dropdownRef,
   } = useTopOption();
 
@@ -310,6 +308,13 @@ const WorkspaceCenter: React.FC<Props> = ({ noticeStore }) => {
       <div className="ws-shell-head">
         <div className="tm-page-head">
           <div className="tm-page-head__text">
+            <button
+              type="button"
+              className="tm-btn tm-btn--ghost tm-btn--sm tm-page-head__back"
+              onClick={() => navigate("/mytrips")}
+            >
+              ‹ 내 여행
+            </button>
             <div style={{ marginBottom: 10 }}>
               <span className="tm-tag tm-tag--dark">
                 {isSharedTrip ? "함께하는 여행" : "나만의 여행"}
@@ -653,7 +658,7 @@ const WorkspaceCenter: React.FC<Props> = ({ noticeStore }) => {
             pointerEvents: "none",
           }}
         >
-          <span>✨</span>
+          <span><Sparkles size={16} className="tm-ico" aria-hidden="true" /></span>
           <span>
             {generation.actorNickname ? `${generation.actorNickname}님이` : "다른 멤버가"} AI 일정을 만드는 중이에요
             <span style={{ fontWeight: 500 }}> · 끝날 때까지 일정 수정이 잠시 막혀요 (메모는 쓸 수 있어요)</span>

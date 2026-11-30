@@ -6,6 +6,7 @@
 import React, { useState } from "react";
 import type { DayInfo, TimelineNode } from "../../hooks/useTimeline";
 import { ClockInput } from "./PlanControls";
+import { showConfirm } from "../../../../shared/dialog/dialog";
 
 const TRANSPORT_MODES = ["택시", "대중교통", "도보"];
 
@@ -118,8 +119,8 @@ const DayComputeBanner: React.FC<Props> = ({
               type="button"
               className="tm-btn tm-btn--sm ws-auto__off"
               disabled={busy}
-              onClick={() => {
-                if (window.confirm("자동 계산을 끌까요? 지금 시각은 그대로 남고, 이후 순서를 바꿔도 시각이 자동으로 바뀌지 않아요.")) {
+              onClick={async () => {
+                if (await showConfirm("자동 계산을 끌까요? 지금 시각은 그대로 남고, 이후 순서를 바꿔도 시각이 자동으로 바뀌지 않아요.", { title: "자동 계산 끄기", confirmText: "끄기" })) {
                   void run(() => onToggleAuto(false));
                 }
               }}

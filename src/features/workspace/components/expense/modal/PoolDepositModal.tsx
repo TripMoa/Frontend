@@ -308,7 +308,6 @@ const PoolDepositModal: React.FC<Props> = ({ open, member, targetPerMember, stor
           </div>
 
           <div className="tm-modal__foot">
-            <button type="button" className="tm-btn" onClick={onClose}>닫기</button>
             <button type="button" className="tm-btn tm-btn--primary" onClick={() => void submit()} disabled={depositLoading}>
               {depositLoading ? "처리 중..." : "+ 입금 기록 추가"}
             </button>

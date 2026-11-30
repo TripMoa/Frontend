@@ -1,5 +1,6 @@
 // src/features/workspace/components/schedule/modal/AiScheduleModal.tsx
 
+import { Check } from "lucide-react";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { estimateSchedule, generateSchedule } from "../../../../../api/schedule.api";
 import type { ScheduleEstimate, GeneratedScheduleItem } from "../../../../../api/schedule.api";
@@ -788,7 +789,7 @@ const AiScheduleModal: React.FC<AiScheduleModalProps> = ({
             <ul className="tm-progress-steps">
               {LOADING_STEPS.map((step, i) => (
                 <li key={step.text} className={loadingStep > i ? "ok" : loadingStep === i ? "on" : ""}>
-                  {loadingStep > i ? "✓ " : ""}
+                  {loadingStep > i ? <><Check size={14} className="tm-ico" aria-hidden="true" />{" "}</> : null}
                   {step.text}
                 </li>
               ))}

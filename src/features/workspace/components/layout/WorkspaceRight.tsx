@@ -31,7 +31,7 @@ const WorkspaceRight: React.FC = () => {
 
   return (
     <>
-      {/* 🔥 오른쪽 패널 */}
+      {/* 오른쪽 패널 */}
       <div className="ws-tools">
         <div
           className="map-view"
@@ -39,7 +39,7 @@ const WorkspaceRight: React.FC = () => {
             setMapOpen(true);
           }}
         >
-          <i className="fa-solid fa-map"></i> GPS VIEW
+          <i className="fa-solid fa-map"></i> 지도 보기
         </div>
 
         <div className="cl-view">
@@ -74,12 +74,12 @@ const WorkspaceRight: React.FC = () => {
             <input
               type="text"
               id="cl-input"
-              placeholder="ADD ITEM_"
+              placeholder="항목을 입력하세요"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKey}
             />
-            <button onClick={handleAdd}>ADD</button>
+            <button onClick={handleAdd}>추가</button>
           </div>
         </div>
       </div>
@@ -92,14 +92,14 @@ const WorkspaceRight: React.FC = () => {
       >
         <div className="modal-window map-window">
           <div className="modal-header">
-            <span className="mh-title">&gt;&gt; SATELLITE VIEW</span>
+            <span className="mh-title">위성 지도</span>
             <button
               className="mh-close"
               onClick={() => {
                 setMapOpen(false);
               }}
             >
-              CLOSE [X]
+              닫기
             </button>
           </div>
 
@@ -112,7 +112,7 @@ const WorkspaceRight: React.FC = () => {
               allowFullScreen={true}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              title="map"
+              title="지도"
             ></iframe>
           </div>
         </div>

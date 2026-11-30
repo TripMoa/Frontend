@@ -166,9 +166,6 @@ const NoticeGroupModal: React.FC<Props> = ({ onClose }) => {
             </div>
           </div>
 
-          <div className="tm-modal__foot">
-            <button type="button" className="tm-btn" onClick={onClose}>닫기</button>
-          </div>
         </div>
       </div>
 
