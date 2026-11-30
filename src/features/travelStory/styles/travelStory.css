@@ -33,10 +33,6 @@ textarea) {
 }
 
 /* 새 제목줄 */
-.travel-story-app .ts-page-head__tag {
-  margin-bottom: 10px;
-}
-
 .travel-story-app .ts-page-head__title {
   margin: 0;
   font: 900 clamp(26px, 2.8vw, 34px)/1.1 var(--tm-font);

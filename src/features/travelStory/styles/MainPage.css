@@ -63,8 +63,8 @@
 
 /* WRITE */
 .main-action-btn.primary {
-  background: var(--tm-red);
-  border-color: var(--tm-red);
+  background: var(--tm-red-strong);
+  border-color: var(--tm-red-strong);
   color: var(--tm-paper);
 }
 

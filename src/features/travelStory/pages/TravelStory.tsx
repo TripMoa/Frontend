@@ -1,3 +1,4 @@
+import { Camera } from "lucide-react";
 import { useState, useRef, useEffect } from 'react';
 import FilterSection from '../components/FilterSection';
 import StoryCard from '../components/StoryCard';
@@ -17,6 +18,7 @@ import { useLocation, useParams, useNavigate } from "react-router-dom";
 import DeleteModal from '../components/modals/DeleteModal';
 import { useTravelStory } from '../hooks';
 import '../styles/travelStory.css';
+import { showAlert } from "../../../shared/dialog/dialog";
 
 const SORT_OPTIONS = ['기본 순서', '예산 높은 순', '예산 낮은 순', '조회수 높은 순', '좋아요 많은 순'];
 
@@ -24,7 +26,7 @@ const SORT_OPTIONS = ['기본 순서', '예산 높은 순', '예산 낮은 순',
 function EmptyState({ title, desc }: { title: string; desc: string }) {
   return (
     <div className="tm-empty emptyState" style={{ marginTop: '40px' }}>
-      <span className="tm-empty__icon" aria-hidden="true">📷</span>
+      <span className="tm-empty__icon" aria-hidden="true"><Camera size={28} className="tm-ico" /></span>
       <div className="tm-empty__title">{title}</div>
       <div>{desc}</div>
     </div>
@@ -213,8 +215,8 @@ selectedMembers: [],
     }
 
     navigate(`/workspace/${newTripId}`);
-  } catch (e) {
-    alert("여행 계획 생성에 실패했습니다.");
+  } catch {
+    void showAlert("여행 계획 생성에 실패했습니다.");
   } finally {
     setIsSubmittingTrip(false);
     setShowTripModal(false);
@@ -253,7 +255,7 @@ selectedMembers: [],
       <div className="travel-story-app">
         <div className="ts-loading">
           <div className="ts-spinner" />
-          <div>LOADING...</div>
+          <div>불러오는 중...</div>
         </div>
       </div>
     );
@@ -270,7 +272,7 @@ selectedMembers: [],
   if (hook.error) {
     return (
       <div className="travel-story-app">
-        <div className="ts-error">ERROR</div>
+        <div className="ts-error">오류가 발생했어요.</div>
       </div>
     );
   }
@@ -285,14 +287,13 @@ selectedMembers: [],
           {/* 제목줄 */}
           <div className="tm-page-head ts-page-head">
             <div className="tm-page-head__text">
-              <span className="tm-tag tm-tag--dark ts-page-head__tag">VERIFIED DATA</span>
               <h1 className="ts-page-head__title">여행기</h1>
-              <p className="tm-page-head__desc">검증된 여행 사진 로그를 확인하십시오.</p>
+              <p className="tm-page-head__desc">검증된 여행 사진 기록을 확인해 보세요.</p>
             </div>
 
             <div className="tm-page-head__actions">
               <button className="tm-btn" onClick={handleMyStoriesClick}>
-                내 스토리
+                내 여행기
               </button>
               <button className="tm-btn tm-btn--primary" onClick={handleWriteClick}>
                 글쓰기
@@ -315,7 +316,7 @@ selectedMembers: [],
                   onClick={() => hook.setSelectedType("ALL")}
                   className={hook.selectedType === "ALL" ? "active" : ""}
                 >
-                  ALL
+                  전체
                 </button>
 
                 <button
@@ -324,14 +325,14 @@ selectedMembers: [],
                   }}
                   className={hook.selectedType === "FREE" ? "active" : ""}
                 >
-                  FREE
+                  자유 여행기
                 </button>
 
                 <button
                   onClick={() => hook.setSelectedType("REVIEW")}
                   className={hook.selectedType === "REVIEW" ? "active" : ""}
                 >
-                  REVIEW
+                  후기
                 </button>
               </div>
 
@@ -343,7 +344,7 @@ selectedMembers: [],
                 <path d="M17 21l0 -18M17 21l-3 -3M17 21l3 -3"/>
               </svg>
 
-              <span className="ts-sort-label">SORT BY:</span>
+              <span className="ts-sort-label">정렬:</span>
 
               <div className="ts-sort-wrapper">
                 <button
@@ -378,7 +379,7 @@ selectedMembers: [],
               </div>
             </div>
 
-            <span className="ts-post-count">{sortedStories.length} posts found</span>
+            <span className="ts-post-count">{sortedStories.length}개의 글</span>
           </div>
 
           {/* 스토리 목록 */}
@@ -553,8 +554,8 @@ selectedMembers: [],
 
        <ActionPromptModal
       open={showLoginModal}
-      title="LOGIN REQUIRED"
-      headline="MEMBERS ONLY"
+      title="로그인이 필요합니다"
+      headline="로그인 후 이용할 수 있어요"
       description="이 기능은 로그인 후 이용할 수 있습니다"
       cancelText="취소"
       confirmText="로그인"

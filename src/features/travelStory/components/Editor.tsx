@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from "re
 import { useImageUpload } from "../hooks/useImageUpload";
 import "../styles/travelStory.css";
 import "../styles/WritePage.css";
+import { showAlert } from "../../../shared/dialog/dialog";
 
 export interface EditorHandle {
   getContent: () => string;
@@ -326,7 +327,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(({
     const currentImages = editor.querySelectorAll(".slider-images-container img").length;
 
     if (currentImages >= 10) {
-      alert("이미지는 최대 10장까지 업로드할 수 있습니다.");
+      void showAlert("이미지는 최대 10장까지 업로드할 수 있습니다.");
       return;
     }
 
@@ -334,7 +335,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(({
     const fileArray = Array.from(files).slice(0, remainingSlots);
 
     if (files.length > remainingSlots) {
-      alert(`이미지는 최대 10장까지 가능합니다. ${remainingSlots}장만 추가됩니다.`);
+      void showAlert(`이미지는 최대 10장까지 가능합니다. ${remainingSlots}장만 추가됩니다.`);
     }
 
     try {
@@ -494,7 +495,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(({
 
         const coverBtn = document.createElement("button");
         coverBtn.className = "slider-cover-btn";
-        coverBtn.textContent = "COVER";
+        coverBtn.textContent = "대표";
         coverBtn.setAttribute("contenteditable", "false");
         coverBtn.addEventListener("click", (evt) => {
           evt.preventDefault(); evt.stopPropagation();
@@ -625,8 +626,8 @@ const Editor = forwardRef<EditorHandle, EditorProps>(({
           buttonContainer.style.opacity = "1";
         }
       }
-    } catch (error) {
-      alert("이미지 업로드에 실패했습니다.");
+    } catch {
+      void showAlert("이미지 업로드에 실패했습니다.");
     }
 
     e.target.value = "";
@@ -642,7 +643,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(({
 
   return (
     <div className="write-editor-section">
-      <label className="write-label">CONTENT *</label>
+      <label className="write-label">내용 *</label>
 
       <div className="write-toolbar">
         {/* 볼드 */}

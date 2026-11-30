@@ -1,6 +1,6 @@
 /* 페이지 폭 (WritePage.css 와 같은 값) */
 .detail-page-container {
-  max-width: 1000px;
+  max-width: var(--tm-w-read);
   margin: 0 auto;
   padding: 0 20px;
 }
@@ -62,7 +62,7 @@
 /* 제목 = tm-article__title */
 .detail-title {
   margin: 0;
-  font: 900 var(--tm-fs-2xl)/1.25 var(--tm-font);
+  font: 900 clamp(26px, 2.8vw, 34px)/1.2 var(--tm-font);
   letter-spacing: -.04em;
   word-break: keep-all;
 }
@@ -677,6 +677,7 @@
   .detail-close-btn { right: -14px; }
   .detail-author-info { flex-direction: row; margin-top: 0; }
   .detail-report-btn-wrapper { position: absolute; top: 22px; right: 0; margin-top: 0; }
+  .detail-header-left { padding-right: 44px; }   /* 오른쪽 위 ••• 버튼이 제목과 겹치지 않게 */
   .slider-images-container { height: 300px; }
   .detail-actions { flex-wrap: wrap; }
 }

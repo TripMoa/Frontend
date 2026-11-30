@@ -88,8 +88,8 @@
 }
 
 .modal-confirm-btn {
-  background: var(--tm-red);
-  border-color: var(--tm-red);
+  background: var(--tm-red-strong);
+  border-color: var(--tm-red-strong);
   color: var(--tm-paper);
 }
 
@@ -101,12 +101,12 @@
 .modal-confirm-btn.danger {
   background: var(--tm-paper);
   border-color: var(--tm-ink);
-  color: var(--tm-red);
+  color: var(--tm-red-strong);
 }
 
 .modal-confirm-btn.danger:hover {
-  background: var(--tm-red);
-  border-color: var(--tm-red);
+  background: var(--tm-red-strong);
+  border-color: var(--tm-red-strong);
   color: var(--tm-paper);
 }
 

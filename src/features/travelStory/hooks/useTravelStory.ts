@@ -177,7 +177,7 @@ useEffect(() => {
       const response = await storyAPI.getLikedStories();
       const likedIds = response.data.map((story: Story) => story.id);
       setLikedStories(likedIds);
-    } catch (err) {}
+    } catch {}
   };
 
   // 저장한 일정 ID 목록 로드
@@ -186,7 +186,7 @@ useEffect(() => {
       const response = await storyAPI.getSavedItineraries();
       const followedIds = response.data.map((story: Story) => story.id);
       setFollowedStories(followedIds);
-    } catch (err) {}
+    } catch {}
   };
 
   // 선택된 스토리 객체
@@ -404,7 +404,7 @@ useEffect(() => {
       setWriteType(response.data.type === "FREE" ? "FREE" : "REVIEW");
       setPreviousPage("myStories");
       navigate(`/travelstory/edit/${story.id}`);
-    } catch (err: any) {
+    } catch {
       showCustomAlert("여행기를 불러오는데 실패했습니다.");
     } finally {
       setLoading(false);
@@ -444,12 +444,6 @@ useEffect(() => {
     const destinationInput = document.querySelector(
       ".form-input",
     ) as HTMLInputElement;
-    const durationSelect = document.querySelector(
-      ".form-select",
-    ) as HTMLSelectElement;
-    const departureDateInput = document.querySelectorAll(
-      ".form-input",
-    )[1] as HTMLInputElement;
     const editor = document.querySelector(
       ".blog-editor-wysiwyg",
     ) as HTMLDivElement;
@@ -650,7 +644,7 @@ useEffect(() => {
             : story,
         ),
       );
-    } catch (err) {
+    } catch {
       showCustomAlert("저장 처리에 실패했습니다.");
     }
   };
@@ -678,7 +672,7 @@ useEffect(() => {
             : story,
         ),
       );
-    } catch (err) {
+    } catch {
       showCustomAlert("좋아요 처리에 실패했습니다.");
     }
   };
@@ -702,7 +696,7 @@ useEffect(() => {
         story.id === storyId ? { ...story, views: story.views + 1 } : story,
       ),
     );
-    } catch (err) {}
+    } catch {}
   };
 
   return {
