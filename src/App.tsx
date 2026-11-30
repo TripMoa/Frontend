@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import Layout from "./shared/components/Layout";
+import { DialogHost } from "./shared/components/DialogHost";
 import "./features/travelStory/styles/travelStory.css";
 import TravelStoryEdit from "./features/travelStory/pages/TravelStoryEdit";
 import Home from "./features/home/pages/Home";
@@ -30,8 +31,6 @@ export default function App() {
         {/* 보호된 라우트: 설정 페이지 */}
         <Route element={<ProtectedRoute />}>
           <Route path="/setting" element={<UserSettings />} />
-          <Route path="/notice" element={<NoticePage />} />
-          <Route path="/faq" element={<FaqPage />} />
         </Route>
 
         {/* 레이아웃 있는 페이지 */}
@@ -53,11 +52,14 @@ export default function App() {
             <Route path="/mytrips" element={<MyTrips />} />
             <Route path="/workspace" element={<Workspace />} />
             <Route path="/workspace/:tripId" element={<Workspace />} />
+            <Route path="/notice" element={<NoticePage />} />
+            <Route path="/faq" element={<FaqPage />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
+      <DialogHost />
     </AuthProvider>
   );
 }
