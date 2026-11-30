@@ -15,7 +15,6 @@ import {
   isValidInviteCode,
   savePendingInvite,
 } from "../inviteStorage";
-import "../styles/invite.css";
 
 type LoadState =
   | { kind: "loading" }
@@ -82,9 +81,9 @@ export default function InvitePage() {
 
   if (!authReady) {
     return (
-      <div className="invite-page">
-        <div className="invite-card">
-          <p className="invite-desc">확인 중이에요...</p>
+      <div className="tm-center">
+        <div className="tm-center__card">
+          <p className="tm-center__desc">확인 중이에요...</p>
         </div>
       </div>
     );
@@ -93,17 +92,17 @@ export default function InvitePage() {
   // 로그인 전
   if (!isAuthenticated) {
     return (
-      <div className="invite-page">
-        <div className="invite-card">
-          <div className="invite-label">Trip Invitation</div>
-          <h1 className="invite-title">여행에 초대받았어요</h1>
+      <div className="tm-center">
+        <div className="tm-center__card">
+          <div className="tm-center__label">여행 초대</div>
+          <h1 className="tm-center__title">여행에 초대받았어요</h1>
           {validCode ? (
             <>
-              <p className="invite-desc">로그인하면 이 여행에 바로 참여할 수 있어요.</p>
-              <div className="invite-actions">
+              <p className="tm-center__desc">로그인하면 이 여행에 바로 참여할 수 있어요.</p>
+              <div className="tm-center__actions">
                 <button
                   type="button"
-                  className="invite-btn primary"
+                  className="tm-btn tm-btn--primary tm-btn--block"
                   onClick={() => {
                     savePendingInvite(validCode);
                     navigate("/login");
@@ -114,7 +113,7 @@ export default function InvitePage() {
               </div>
             </>
           ) : (
-            <p className="invite-error">{INVALID_LINK_MESSAGE}</p>
+            <p className="tm-notice tm-notice--danger">{INVALID_LINK_MESSAGE}</p>
           )}
         </div>
       </div>
@@ -124,15 +123,15 @@ export default function InvitePage() {
   // 로그인 후인데 코드 형식이 잘못된 경우는 조회 없이 바로 안내
   if (!validCode || state.kind === "error") {
     return (
-      <div className="invite-page">
-        <div className="invite-card">
-          <div className="invite-label">Trip Invitation</div>
-          <h1 className="invite-title">참여할 수 없어요</h1>
-          <p className="invite-error">
+      <div className="tm-center">
+        <div className="tm-center__card">
+          <div className="tm-center__label">여행 초대</div>
+          <h1 className="tm-center__title">참여할 수 없어요</h1>
+          <p className="tm-notice tm-notice--danger">
             {state.kind === "error" ? state.message : INVALID_LINK_MESSAGE}
           </p>
-          <div className="invite-actions">
-            <button type="button" className="invite-btn" onClick={() => navigate("/mytrips")}>
+          <div className="tm-center__actions">
+            <button type="button" className="tm-btn tm-btn--block" onClick={() => navigate("/mytrips")}>
               내 여행으로
             </button>
           </div>
@@ -143,9 +142,9 @@ export default function InvitePage() {
 
   if (state.kind === "loading") {
     return (
-      <div className="invite-page">
-        <div className="invite-card">
-          <p className="invite-desc">초대 정보를 불러오는 중이에요...</p>
+      <div className="tm-center">
+        <div className="tm-center__card">
+          <p className="tm-center__desc">초대 정보를 불러오는 중이에요...</p>
         </div>
       </div>
     );
@@ -153,29 +152,30 @@ export default function InvitePage() {
 
   const { info } = state;
   return (
-    <div className="invite-page">
-      <div className="invite-card">
-        <div className="invite-label">Trip Invitation</div>
-        <h1 className="invite-title">{info.title}</h1>
-        <p className="invite-meta">
+    <div className="tm-center">
+      <div className="tm-center__card">
+        <div className="tm-center__label">여행 초대</div>
+        <h1 className="tm-center__title">{info.title}</h1>
+        <p className="tm-center__desc tm-num">
           {info.tripStartDate} ~ {info.tripEndDate}
-        </p>
-        <p className="invite-meta">
+          <br />
           {info.ownerNickname}님이 초대했어요 · 멤버 {info.memberCount}명
         </p>
-        <ul className="invite-members">
+        <div className="tm-prefs">
           {info.members.map((m) => (
-            <li key={m.nickname}>{m.nickname}</li>
+            <span key={m.nickname} className="tm-tag">
+              {m.nickname}
+            </span>
           ))}
-        </ul>
-        {joinError && <p className="invite-error">{joinError}</p>}
-        <div className="invite-actions">
-          <button type="button" className="invite-btn" onClick={() => navigate("/mytrips")}>
+        </div>
+        {joinError && <p className="tm-notice tm-notice--danger tm-mt-3">{joinError}</p>}
+        <div className="tm-center__actions">
+          <button type="button" className="tm-btn" onClick={() => navigate("/mytrips")}>
             나중에
           </button>
           <button
             type="button"
-            className="invite-btn primary"
+            className="tm-btn tm-btn--primary tm-grow"
             onClick={handleJoin}
             disabled={joining}
           >
