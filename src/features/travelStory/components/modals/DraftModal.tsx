@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Trash2 } from 'lucide-react';
 import ConfirmModal from './ConfirmModal';
 
 interface DraftModalProps {
@@ -13,204 +14,53 @@ interface DraftModalProps {
   setDeleteHoverId: (id: number | null) => void;
 }
 
-function DraftModal({
-  show,
-  drafts,
-  onClose,
-  onSelectDraft,
-  onDeleteDraft,
-  hoveredDraftId,
-  setHoveredDraftId,
-  deleteHoverId,
-  setDeleteHoverId
-}: DraftModalProps) {
-  if (!show) return null;
-
+// 임시저장 목록 모달
+function DraftModal({ show, drafts, onClose, onSelectDraft, onDeleteDraft }: DraftModalProps) {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [targetDraftId, setTargetDraftId] = useState<number | null>(null);
 
+  if (!show) return null;
+
   return (
     <>
-      <div 
-        style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          background: 'rgba(0, 0, 0, 0.7)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 10000
-        }}
-        onClick={onClose}
-      >
-        <div 
-          style={{ 
-            background: '#fff',
-            border: '3px solid #000',
-            boxShadow: '15px 15px 0px #000',
-            maxWidth: '600px',
-            width: '90%',
-            maxHeight: '70vh',
-            display: 'flex',
-            flexDirection: 'column'
-          }}
+      <div className="tm-overlay" onClick={onClose}>
+        <div
+          className="tm-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label="임시저장 목록"
           onClick={(e) => e.stopPropagation()}
         >
-          <div style={{
-            background: '#000',
-            color: '#fff',
-            padding: '15px 20px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center'
-          }}>
-            <h2 style={{
-              fontFamily: "'Share Tech Mono', monospace",
-              fontSize: '16px',
-              fontWeight: 900,
-              letterSpacing: '1px',
-              margin: 0
-            }}>
-              {'>> DRAFT LIST'}
-            </h2>
-            <button 
-              onClick={onClose}
-              style={{
-                background: 'none',
-                border: '1px solid #fff',
-                color: '#fff',
-                padding: '6px 12px',
-                fontSize: '11px',
-                fontWeight: 700,
-                cursor: 'pointer',
-                fontFamily: "'Share Tech Mono', monospace",
-                letterSpacing: '0.5px',
-                transition: 'all 0.2s'
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = '#fff';
-                e.currentTarget.style.color = '#000';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'none';
-                e.currentTarget.style.color = '#fff';
-              }}
-            >
-              CLOSE [X]
-            </button>
+          <div className="tm-modal__head">
+            <h3 className="tm-modal__title">임시저장 목록</h3>
+            <button type="button" className="tm-btn tm-btn--sm" onClick={onClose}>닫기</button>
           </div>
 
-          <div style={{ 
-            flex: 1, 
-            overflowY: 'auto',
-            padding: '30px',
-            background: '#fff'
-          }}>
-            {drafts.map((draft: any) => (
-              <div 
-                key={draft.id}
-                onMouseEnter={() => setHoveredDraftId(draft.id)}
-                onMouseLeave={() => {
-                  setHoveredDraftId(null);
-                  setDeleteHoverId(null);
-                }}
-                style={{
-                  position: 'relative',
-                  padding: '15px',
-                  marginBottom: '15px',
-                  border: '2px solid #000',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s',
-                  background: '#fff',
-                  boxShadow: '4px 4px 0px #000'
-                }}
-              >
-                <div onClick={() => onSelectDraft(draft)}>
-                  <div style={{
-                    fontSize: '14px',
-                    fontWeight: 900,
-                    marginBottom: '6px',
-                    color: '#000',
-                    fontFamily: "'Share Tech Mono', monospace",
-                    paddingRight: '40px'
-                  }}>
-                    {draft.title}
-                  </div>
-                  <div style={{
-                    fontSize: '11px',
-                    color: '#999',
-                    fontFamily: "'Share Tech Mono', monospace",
-                    fontWeight: 600
-                  }}>
-                    {draft.date}
-                  </div>
-                </div>
-                
-                {hoveredDraftId === draft.id && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setTargetDraftId(draft.id);
-                      setShowDeleteModal(true);
-                    }}
-                    onMouseEnter={() => setDeleteHoverId(draft.id)}
-                    onMouseLeave={() => setDeleteHoverId(null)}
-                    style={{
-                      position: 'absolute',
-                      top: '50%',
-                      right: '15px',
-                      transform: 'translateY(-50%)',
-                      background: 'none',
-                      border: 'none',
-                      cursor: 'pointer',
-                      padding: '5px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      transition: 'all 0.2s'
-                    }}
-                  >
-                    <svg
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
+          <div className="tm-modal__body">
+            {drafts.length > 0 ? (
+              <ul className="tm-list">
+                {drafts.map((draft: any) => (
+                  <li key={draft.id} className="tm-list__item" style={{ cursor: 'pointer' }}>
+                    <div className="tm-list__main" onClick={() => onSelectDraft(draft)}>
+                      <div className="tm-list__title">{draft.title}</div>
+                      <div className="tm-list__sub">{draft.date}</div>
+                    </div>
+                    <button
+                      type="button"
+                      className="tm-btn tm-btn--sm tm-btn--icon tm-btn--danger"
+                      aria-label="임시저장 삭제"
+                      onClick={() => {
+                        setTargetDraftId(draft.id);
+                        setShowDeleteModal(true);
+                      }}
                     >
-                      <path
-                        d="M3 6h18M8 6V4c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2v2m3 0v14c0 1.1-.9 2-2 2H7c-1.1 0-2-.9-2-2V6h14z"
-                        stroke={deleteHoverId === draft.id ? '#ff4d4d' : '#999'}
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                      <path
-                        d="M10 11v6M14 11v6"
-                        stroke={deleteHoverId === draft.id ? '#ff4d4d' : '#999'}
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </button>
-                )}
-              </div>
-            ))}
-
-            {drafts.length === 0 && (
-              <div style={{
-                textAlign: 'center',
-                padding: '60px 20px',
-                color: '#999',
-                fontSize: '13px',
-                fontFamily: "'Share Tech Mono', monospace",
-                fontWeight: 600
-              }}>
-                임시저장된 글이 없습니다.
-              </div>
+                      <Trash2 size={16} aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="tm-empty">임시저장된 글이 없습니다.</div>
             )}
           </div>
         </div>

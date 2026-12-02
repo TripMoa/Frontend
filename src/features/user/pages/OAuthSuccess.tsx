@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import { readPendingInvite } from "../../invite/inviteStorage";
-import styles from "../styles/Login.module.css";
+import { takePostLoginPath } from "../postLoginPath";
 
 /**
  * OAuthSuccess 컴포넌트.
@@ -31,9 +31,14 @@ export default function OAuthSuccess() {
       const success = await refreshAuth();
 
       if (success) {
-        // 초대 링크로 들어왔다가 로그인한 경우 그 초대 페이지로 복귀
+        // 초대 링크로 들어왔다가 로그인한 경우 그 초대 페이지로 복귀,
+        // 로그인이 필요한 페이지에서 넘어온 경우 그 페이지로 복귀 (둘 다 아니면 홈)
         const pendingInvite = readPendingInvite();
-        navigate(pendingInvite ? `/invite/${pendingInvite}` : "/", { replace: true });
+        const returnPath = takePostLoginPath();
+        navigate(
+          pendingInvite ? `/invite/${pendingInvite}` : (returnPath ?? "/"),
+          { replace: true },
+        );
         return;
       }
 
@@ -47,9 +52,8 @@ export default function OAuthSuccess() {
   }, [navigate, refreshAuth]);
 
   return (
-    <div className={styles.oauthLoading}>
-      <div className={styles.spinner}></div>
-      <p>로그인 처리 중입니다...</p>
+    <div className="tm-center tm-grid-bg" style={{ minHeight: "100vh" }}>
+      <div className="tm-loading">로그인 처리 중입니다...</div>
     </div>
   );
 }

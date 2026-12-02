@@ -97,7 +97,7 @@ export const calculateDuration = (startDate: string, endDate: string): string =>
     const days = diffDays + 1;
     
     return `${nights}박 ${days}일`;
-  } catch (error) {
+  } catch {
     return "정보 없음";
   }
 };
@@ -115,7 +115,7 @@ export const calculateDays = (startDate: string, endDate: string): number => {
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     
     return diffDays + 1; // 일수는 박수 + 1
-  } catch (error) {
+  } catch {
     return 0;
   }
 };

@@ -16,6 +16,7 @@ import {
 } from "../../../api/trip.api";
 import type { TripMemberResponse } from "../../../types/trip.types";
 import type { NoticeGroupResponse } from "../../../types/notice.types";
+import { showAlert, showConfirm, showPrompt } from "../../../shared/dialog/dialog";
 
 export type WorkspaceViewType = "timeline" | "expenses" | "voucher" | "notice";
 export type NoticeColor = "white" | "yellow" | "blue" | "green";
@@ -53,6 +54,10 @@ interface WorkspaceCoreState {
   addNoticeGroup: () => Promise<void>;
   renameNoticeGroup: (groupId: number) => Promise<void>;
   deleteNoticeGroup: (groupId: number) => Promise<void>;
+  /** "공지 그룹 관리" 창용 — 브라우저 prompt/confirm 없이 이름을 받아 처리하고, 실패하면 안내 문장을, 성공하면 null 을 돌려준다 */
+  createNoticeGroupNamed: (name: string) => Promise<string | null>;
+  renameNoticeGroupNamed: (groupId: number, name: string) => Promise<string | null>;
+  deleteNoticeGroupById: (groupId: number) => Promise<string | null>;
 
   renameItem: (type: "notice", index: number) => void;
   deleteItem: (type: "notice", index: number) => void;
@@ -248,7 +253,7 @@ const useWorkspaceCoreInternal = (): WorkspaceCoreState => {
     if (!Number.isFinite(tripId) || tripId <= 0) return;
     let name: string | null = "새 공지사항";
     while (true) {
-      name = prompt("추가할 공지 그룹 이름을 입력하세요.", name || "");
+      name = await showPrompt("추가할 공지 그룹 이름을 입력하세요.", { title: "공지 그룹 추가", defaultValue: name || "" });
       if (name === null) return;
       const trimmed = name.trim();
       if (!trimmed) return;
@@ -257,7 +262,7 @@ const useWorkspaceCoreInternal = (): WorkspaceCoreState => {
           (g) => normalizeName(g.name) === normalizeName(trimmed),
         )
       ) {
-        alert("이미 존재하는 이름입니다.");
+        await showAlert("이미 존재하는 이름입니다.");
         continue;
       }
       try {
@@ -266,7 +271,7 @@ const useWorkspaceCoreInternal = (): WorkspaceCoreState => {
         setCurrentNoticeGroupId(response.data.groupId);
         setActiveView("notice");
       } catch {
-        alert("공지 그룹 생성에 실패했습니다.");
+        void showAlert("공지 그룹 생성에 실패했습니다.");
       }
       return;
     }
@@ -278,7 +283,7 @@ const useWorkspaceCoreInternal = (): WorkspaceCoreState => {
     if (!target || target.isDefault) return;
     let newName: string | null = target.name;
     while (true) {
-      newName = prompt("이름을 변경하세요:", newName || "");
+      newName = await showPrompt("이름을 변경하세요.", { title: "공지 그룹 이름 변경", defaultValue: newName || "" });
       if (newName === null) return;
       const trimmed = newName.trim();
       if (!trimmed || trimmed === target.name) return;
@@ -289,14 +294,14 @@ const useWorkspaceCoreInternal = (): WorkspaceCoreState => {
             normalizeName(g.name) === normalizeName(trimmed),
         )
       ) {
-        alert("이미 존재하는 이름입니다.");
+        await showAlert("이미 존재하는 이름입니다.");
         continue;
       }
       try {
         await renameNoticeGroupApi(tripId, groupId, { name: trimmed });
         await reloadNoticeGroups();
       } catch {
-        alert("공지 그룹 이름 수정에 실패했습니다.");
+        void showAlert("공지 그룹 이름 수정에 실패했습니다.");
       }
       return;
     }
@@ -306,12 +311,61 @@ const useWorkspaceCoreInternal = (): WorkspaceCoreState => {
     if (!Number.isFinite(tripId) || tripId <= 0) return;
     const target = noticeGroups.find((g) => g.groupId === groupId);
     if (!target || target.isDefault) return;
-    if (!confirm("정말 삭제하시겠습니까?")) return;
+    if (!(await showConfirm("정말 삭제하시겠습니까?", { danger: true, confirmText: "삭제" }))) return;
     try {
       await deleteNoticeGroupApi(tripId, groupId);
       await reloadNoticeGroups();
     } catch {
-      alert("공지 그룹 삭제에 실패했습니다.");
+      void showAlert("공지 그룹 삭제에 실패했습니다.");
+    }
+  };
+
+  const createNoticeGroupNamed = async (name: string): Promise<string | null> => {
+    if (!Number.isFinite(tripId) || tripId <= 0) return "여행 정보를 찾을 수 없어요.";
+    const trimmed = name.trim();
+    if (!trimmed) return "그룹 이름을 입력해주세요.";
+    if (noticeGroups.some((g) => normalizeName(g.name) === normalizeName(trimmed))) {
+      return "이미 존재하는 이름입니다.";
+    }
+    try {
+      const response = await createNoticeGroupApi(tripId, { name: trimmed });
+      await reloadNoticeGroups();
+      setCurrentNoticeGroupId(response.data.groupId);
+      return null;
+    } catch {
+      return "공지 그룹 생성에 실패했습니다.";
+    }
+  };
+
+  const renameNoticeGroupNamed = async (groupId: number, name: string): Promise<string | null> => {
+    if (!Number.isFinite(tripId) || tripId <= 0) return "여행 정보를 찾을 수 없어요.";
+    const target = noticeGroups.find((g) => g.groupId === groupId);
+    if (!target || target.isDefault) return "기본 그룹은 이름을 바꿀 수 없어요.";
+    const trimmed = name.trim();
+    if (!trimmed) return "그룹 이름을 입력해주세요.";
+    if (trimmed === target.name) return null;
+    if (noticeGroups.some((g) => g.groupId !== groupId && normalizeName(g.name) === normalizeName(trimmed))) {
+      return "이미 존재하는 이름입니다.";
+    }
+    try {
+      await renameNoticeGroupApi(tripId, groupId, { name: trimmed });
+      await reloadNoticeGroups();
+      return null;
+    } catch {
+      return "공지 그룹 이름 수정에 실패했습니다.";
+    }
+  };
+
+  const deleteNoticeGroupById = async (groupId: number): Promise<string | null> => {
+    if (!Number.isFinite(tripId) || tripId <= 0) return "여행 정보를 찾을 수 없어요.";
+    const target = noticeGroups.find((g) => g.groupId === groupId);
+    if (!target || target.isDefault) return "기본 그룹은 삭제할 수 없어요.";
+    try {
+      await deleteNoticeGroupApi(tripId, groupId);
+      await reloadNoticeGroups();
+      return null;
+    } catch {
+      return "공지 그룹 삭제에 실패했습니다.";
     }
   };
 
@@ -345,6 +399,9 @@ const useWorkspaceCoreInternal = (): WorkspaceCoreState => {
     addNoticeGroup,
     renameNoticeGroup,
     deleteNoticeGroup,
+    createNoticeGroupNamed,
+    renameNoticeGroupNamed,
+    deleteNoticeGroupById,
     renameItem,
     deleteItem,
     setHideRight,

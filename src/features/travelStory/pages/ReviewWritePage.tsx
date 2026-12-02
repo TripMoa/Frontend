@@ -10,6 +10,7 @@ import RouteSection from "../components/RouteSection";
 import ExpenseSummary from "../components/ExpenseSummary";
 import { getRoutePreview, getExpensePreview } from "../../../api/stories.api";
 import type { StoryExpenses } from "../../../api/stories.api";
+import { showAlert } from "../../../shared/dialog/dialog";
 
 interface WritePageProps {
   goBack: () => void;
@@ -44,7 +45,7 @@ function CustomSelect({
       <button
         type="button"
         className={`custom-select-trigger ${open ? "open" : ""}`}
-        onClick={() => { if (disabled) { alert("여행 기간은 여행 일정에서 수정할 수 있습니다."); return; } setOpen(!open); }} style={{ width: "100%" }} 
+        onClick={() => { if (disabled) { void showAlert("여행 기간은 여행 일정에서 수정할 수 있습니다."); return; } setOpen(!open); }} style={{ width: "100%" }} 
       >
       
         <span>{value}</span>
@@ -78,7 +79,7 @@ function CustomDatePicker({ value, onChange, disabled }: { value: string; onChan
   const [viewMonth, setViewMonth] = useState(() => value ? parseInt(value.split("-")[1]) - 1 : new Date().getMonth());
   const ref = useRef<HTMLDivElement>(null);
 
-  const MONTHS = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
+  const MONTHS = ["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"];
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -114,7 +115,7 @@ function CustomDatePicker({ value, onChange, disabled }: { value: string; onChan
 
   return (
     <div ref={ref} style={{ position: "relative" }}>
-      <button type="button" className="form-input custom-date-trigger" onClick={() => { if (disabled) { alert("출발 날짜는 여행 일정에서 수정할 수 있습니다."); return; } setOpen(!open); }} >
+      <button type="button" className="form-input custom-date-trigger" onClick={() => { if (disabled) { void showAlert("출발 날짜는 여행 일정에서 수정할 수 있습니다."); return; } setOpen(!open); }} >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <rect x="3" y="4" width="18" height="18" rx="2" />
           <line x1="16" y1="2" x2="16" y2="6" />
@@ -127,7 +128,7 @@ function CustomDatePicker({ value, onChange, disabled }: { value: string; onChan
         <div className="custom-calendar">
           <div className="custom-calendar-header">
             <button type="button" onClick={handlePrevMonth}>‹</button>
-            <span>{MONTHS[viewMonth]} {viewYear}</span>
+            <span>{viewYear}년 {MONTHS[viewMonth]}</span>
             <button type="button" onClick={handleNextMonth}>›</button>
           </div>
           <div className="custom-calendar-grid">
@@ -201,7 +202,6 @@ function ReviewWritePage({
       .catch(() => { setExpensePreview(null); setExpenseLoadFailed(true); });
   }, [reviewTripId]);
 
-  // 직접 입력 후기이고 TRAVEL LOG 지출이 없으면 기존 금액 표시
   const isLegacyExpense = !!editingStory?.expenses && editingStory.expenses.memberCount == null;
   const expensesToShow: StoryExpenses | null =
     isLegacyExpense && (!expensePreview || expensePreview.total === 0)
@@ -210,12 +210,10 @@ function ReviewWritePage({
 
   const editorRef = useRef<EditorHandle>(null);
 
-  // 진입 시 맨 위로 스크롤
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   }, []);
 
-  // 나가기 경고 표시 여부 판단 - 제목/목적지/내용 중 하나라도 있으면 true
   const hasContent = useCallback(() => {
     if (editingStory || currentDraft) return true;
     const titleInput = document.querySelector(".title-input") as HTMLInputElement;
@@ -248,7 +246,6 @@ function ReviewWritePage({
     fetchTags();
   }, []);
 
-  // 브라우저 뒤로가기 감지
   useEffect(() => {
     window.history.pushState({ page: "write" }, "", window.location.href);
     const handlePopState = () => {
@@ -263,7 +260,6 @@ function ReviewWritePage({
     return () => window.removeEventListener("popstate", handlePopState);
   }, [hasContent, goBack]);
 
-  // 수정 모드 진입 시 태그 초기화
   useEffect(() => {
     if (editingStory?.tags && travelStyles.length > 0) {
       const tagNames = editingStory.tags.split(",").map((t: string) => t.trim());
@@ -272,7 +268,6 @@ function ReviewWritePage({
     }
   }, [travelStyles, editingStory]);
 
-  // 페이지 이탈 시 브라우저 경고
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       if (hasContent()) { e.preventDefault(); e.returnValue = ""; }
@@ -281,7 +276,7 @@ function ReviewWritePage({
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [hasContent]);
 
-  // 발행 버튼 클릭 - 유효성 검사 후 publishData 설정 및 onPublish 호출
+  // 발행 버튼 클릭 
   const handlePublishClick = () => {
     const titleInput = document.querySelector(".title-input") as HTMLInputElement;
     const destinationInput = document.querySelector(".form-input") as HTMLInputElement;
@@ -290,10 +285,10 @@ function ReviewWritePage({
     const content = editorRef.current?.getContent()?.trim();
     const coverImage = editorRef.current?.getCoverImage();
 
-    if (!title) { alert("제목을 입력해주세요."); titleInput?.focus(); return; }
-    if (!destination) { alert("목적지를 입력해주세요."); destinationInput?.focus(); return; }
-    if (!content || content === "<br>") { alert("여행 내용을 작성해주세요."); return; }
-    if (!coverImage && !editingStory) { alert("사진을 최소 1장 이상 삽입해주세요."); return; }
+    if (!title) { void showAlert("제목을 입력해주세요.").then(() => titleInput?.focus()); return; }
+    if (!destination) { void showAlert("목적지를 입력해주세요.").then(() => destinationInput?.focus()); return; }
+    if (!content || content === "<br>") { void showAlert("여행 내용을 작성해주세요."); return; }
+    if (!coverImage && !editingStory) { void showAlert("사진을 최소 1장 이상 삽입해주세요."); return; }
 
     const tagNames = selectedTags
       .map((id) => travelStyles.find((t) => t.id === id)?.name)
@@ -307,7 +302,6 @@ function ReviewWritePage({
       content,
       destination,
       duration,
-      // 경비 금액은 서버에서 TRAVEL LOG 기준으로 저장
       budget: String(expensesToShow?.total ?? 0),
       departureDate,
       tags: tagNames,
@@ -319,60 +313,55 @@ function ReviewWritePage({
     if (typeof onPublish === "function") {
       onPublish();
     } else {
-      alert("발행 기능에 문제가 발생했습니다. 페이지를 새로고침 해주세요.");
+      void showAlert("발행 기능에 문제가 발생했습니다. 페이지를 새로고침 해주세요.");
     }
   };
 
   return (
     <div className="detail-page-container">
       <div className="write-page-content">
+        <button
+          type="button"
+          className="tm-btn tm-btn--ghost tm-btn--sm tm-page-head__back"
+          onClick={() => {
+            if (hasContent()) { setShowConfirmModal(true); } else { goBack(); }
+          }}
+        >
+          ‹ 여행기
+        </button>
         <div className="write-header">
-          <button
-            onClick={(e) => {
-              e.preventDefault(); e.stopPropagation();
-              if (hasContent()) { setShowConfirmModal(true); } else { goBack(); }
-            }}
-            className="write-close-btn"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-              style={{ width: "24px", height: "24px", fill: "#000", transition: "fill 0.2s", pointerEvents: "none" }}
-            >
-              <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
-            </svg>
-          </button>
 
           <h1 className="write-header-title">
-            {editingStory ? "EDIT STORY" : "WRITE REVIEW"}
+            {editingStory ? "여행기 수정" : "후기 쓰기"}
           </h1>
 
           <div className="write-header-actions">
             <div className="write-draft-btn-wrapper">
-              <button onClick={onSaveDraft} className="write-draft-btn">SAVE DRAFT</button>
+              <button onClick={onSaveDraft} className="write-draft-btn">임시저장</button>
               <div onClick={onOpenDraftModal} className="write-draft-badge">{drafts.length}</div>
             </div>
-            <button onClick={handlePublishClick} className="write-publish-btn">PUBLISH</button>
+            <button onClick={handlePublishClick} className="write-publish-btn">등록</button>
           </div>
         </div>
 
         <div className="write-form-container">
           {/* 제목 입력 */}
           <div className="write-title-section">
-            <label className="write-label">TITLE *</label>
+            <label className="write-label">제목 *</label>
             <input
-              // 임시저장 불러오면 제목 다시 채우기
               key={`title-${currentDraft?.id || editingStory?.id || "new"}`}
               type="text"
               className="title-input"
               placeholder="여행 제목을 입력하세요."
               defaultValue={currentDraft?.title || editingStory?.title || ""}
-              maxLength={15}
+              maxLength={30}
             />
           </div>
 
           {/* 목적지 / 기간 / 출발일 */}
           <div className="write-form-grid">
             <div>
-              <label className="write-label">DESTINATION *</label>
+              <label className="write-label">여행지 *</label>
               <input
                 key={`dest-${currentDraft?.id || editingStory?.id || "new"}`}
                 type="text"
@@ -382,7 +371,7 @@ function ReviewWritePage({
               />
             </div>
             <div>
-              <label className="write-label">DURATION</label>
+              <label className="write-label">여행 기간</label>
               <CustomSelect
                 value={duration}
                 options={["선택하세요","당일치기","1박 2일","2박 3일","3박 4일","4박 5일","5박 6일","1주일 이상"]}
@@ -390,11 +379,11 @@ function ReviewWritePage({
               />
             </div>
             <div>
-              <label className="write-label">DEPARTURE DATE</label>
+              <label className="write-label">출발일</label>
               <CustomDatePicker 
                 value={departureDate} 
                 onChange={(val) => setDepartureDate(val)}
-                disabled={true}  // ← 이렇게 막으면 클릭해도 달력 안 뜸
+                disabled={true}
               />
             </div>
           </div>
@@ -402,7 +391,7 @@ function ReviewWritePage({
           {/* 계획한 동선 미리보기 */}
           {routePreview && (
             <div className="write-expenses-section">
-              <label className="write-label">ROUTE · 여행 일정 연동</label>
+              <label className="write-label">경로 · 여행 일정 연동</label>
               <RouteSection route={routePreview} />
             </div>
           )}
@@ -410,7 +399,7 @@ function ReviewWritePage({
           {/* 여행 경비 - TRAVEL LOG 카테고리별 합계 */}
           {reviewTripId && (
             <div className="write-expenses-section">
-              <label className="write-label">EXPENSES · TRAVEL LOG 연동</label>
+              <label className="write-label">경비 · 여행 기록 연동</label>
               <div style={{ display: "flex", gap: "10px", marginBottom: "12px" }}>
                 <button
                   type="button"
@@ -428,14 +417,13 @@ function ReviewWritePage({
                 </button>
               </div>
               {showExpense ? (
-                // 동선 박스와 같은 모양
                 <div className="detail-expenses" style={{ boxSizing: "border-box", marginBottom: "24px" }}>
                   <h2 className="detail-expenses-title">여행 경비 총정리</h2>
                   {expensesToShow ? (
                     <ExpenseSummary expenses={expensesToShow} />
                   ) : (
                     <p style={{ margin: 0, fontSize: "13px", fontWeight: 700 }}>
-                      {expenseLoadFailed ? "TRAVEL LOG 경비를 불러오지 못했어요." : "경비를 불러오는 중..."}
+                      {expenseLoadFailed ? "여행 기록 경비를 불러오지 못했어요." : "경비를 불러오는 중..."}
                     </p>
                   )}
                 </div>
@@ -470,7 +458,7 @@ function ReviewWritePage({
 
           {/* 여행 스타일 태그 선택 */}
           <div className="write-tags-section">
-            <label className="write-label">TRAVEL STYLE</label>
+            <label className="write-label">여행 스타일</label>
             <div className="write-tags-container">
               {travelStyles.map((tag) => (
                 <button

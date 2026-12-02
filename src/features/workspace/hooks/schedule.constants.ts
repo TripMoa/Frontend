@@ -12,16 +12,6 @@ export const CATEGORY_COLOR: Record<string, string> = {
 export const CATEGORY_LIST = ["관광", "맛집", "카페", "쇼핑", "숙소", "교통"] as const;
 export type CategoryType = typeof CATEGORY_LIST[number];
 
-export const getCategoryIcon = (cat: string): string =>
-  (({
-    맛집: "🍴",
-    카페: "☕",
-    관광: "🏛️",
-    쇼핑: "🛍️",
-    숙소: "🏨",
-    교통: "🚇",
-  } as Record<string, string>)[cat] ?? "📍");
-
 export const CATEGORY_TO_BACKEND: Record<string, string> = {
   관광: "관광지",
   맛집: "맛집",

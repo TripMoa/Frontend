@@ -17,8 +17,8 @@
   --accent: #2563eb;
   --shadow-hard: 4px 4px 0px #000000;
   --shadow-hover: 2px 2px 0px #000000;
-  --font-body: "Pretendard", "Noto Sans KR", sans-serif;
-  --font-mono: "Share Tech Mono", monospace;
+  --font-body: var(--tm-font);
+  --font-mono: var(--tm-font);   /* 모노 글꼴은 더 쓰지 않는다. 남은 옛 규칙도 공용 글꼴로 나오게 한다 */
 }
 
 * {
@@ -27,16 +27,16 @@
 
 body {
   margin: 0;
-  background-color: var(--bg-color);
   color: var(--text-main);
   font-family: var(--font-body);
   line-height: 1.6;
   overflow-x: hidden;
-  /* 배경 패턴 */
+  /* 모든 화면의 기본 배경 = 디자인 기준의 흰 바탕 + 32px 격자 (tm-grid-bg 와 같은 값) */
+  background-color: var(--tm-paper);
   background-image:
-    linear-gradient(#e5e7eb 1px, transparent 1px),
-    linear-gradient(90deg, #e5e7eb 1px, transparent 1px);
-  background-size: 40px 40px;
+    linear-gradient(var(--tm-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--tm-grid) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
 a {
@@ -88,4 +88,11 @@ html.ws-hide-scrollbar::-webkit-scrollbar {
 
 html.ws-hide-scrollbar {
   scrollbar-width: none; /* Firefox */
+}
+
+/* 글자 옆에 붙는 lucide 아이콘의 세로 위치 */
+.tm-ico {
+  display: inline-block;
+  flex: none;
+  vertical-align: -0.15em;
 }

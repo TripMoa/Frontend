@@ -1,8 +1,6 @@
-import { PenSquare, Inbox, User } from "lucide-react";
 import { ActionPromptModal } from "../../../shared/components";
 import { useAccessGuard } from "../../../shared/hooks";
 import { useUserProfile } from "../../user/hooks";
-import "../styles/MateHeader.css";
 
 interface MateHeaderProps {
   onWriteClick: () => void;
@@ -51,54 +49,45 @@ export function MateHeader({
 
   return (
     <>
-    <div className="header">
-      <div className="flex items-center justify-between flex-wrap gap-4">
-        <h1 className="text-[32px] font-black font-mono uppercase tracking-wide leading-tight">
-          FIND YOUR TRAVEL COMPANION
-        </h1>
+    <div className="mate-ph">
+      <div className="mate-ph__text">
+        <h1 className="mate-ph__title">동행 찾기</h1>
+        <p className="mate-ph__desc">여행 일정이 맞는 동행을 찾아보세요 · 만 19세 이상 성인 인증 필요</p>
+      </div>
 
-        <div className="flex gap-3">
-          <button 
-            className="flex items-center gap-2 bg-white text-black px-5 py-2.5 transition-colors font-bold text-sm uppercase tracking-wide button"
-            onClick={handleWriteClick}
-          >
-            <PenSquare className="w-4 h-4" />
-            WRITE
-          </button>
-
-          <button 
-            className="flex items-center gap-2 bg-white text-black px-5 py-2.5 transition-colors font-bold text-sm uppercase tracking-wide relative button"
+      <div className="mate-ph__actions">
+        <span className="mate-badge-wrap">
+          <button
+            type="button"
+            className="mate-bt"
             onClick={handleMySentClick}
+            aria-label={mySentCount > 0 ? `보낸 신청 ${mySentCount}개` : undefined}
           >
-            <Inbox className="w-4 h-4" />
-            MY SENT
-            {mySentCount > 0 && (
-              <span className="absolute -top-2 -right-2 bg-blue-500 text-white text-xs w-5 h-5 flex items-center justify-center font-bold">
-                {mySentCount}
-              </span>
-            )}
+            내가 보낸 신청
           </button>
-
-          <button 
-            className="flex items-center gap-2 px-5 py-2.5 transition-colors font-bold text-sm uppercase tracking-wide relative button buttonDark"
+          {mySentCount > 0 && <span className="mate-count mate-count--info" aria-hidden="true">{mySentCount}</span>}
+        </span>
+        <span className="mate-badge-wrap">
+          <button
+            type="button"
+            className="mate-bt"
             onClick={handleReceivedClick}
+            aria-label={receivedPendingCount > 0 ? `받은 신청 중 대기 ${receivedPendingCount}개` : undefined}
           >
-            <User className="w-4 h-4" />
-            RECEIVED
-            {receivedPendingCount > 0 && (
-              <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 flex items-center justify-center font-bold">
-                {receivedPendingCount}
-              </span>
-            )}
+            받은 신청
           </button>
-        </div>
+          {receivedPendingCount > 0 && <span className="mate-count" aria-hidden="true">{receivedPendingCount}</span>}
+        </span>
+        <button type="button" className="mate-bt mate-bt--r" onClick={handleWriteClick}>
+          글쓰기
+        </button>
       </div>
     </div>
 
     <ActionPromptModal
       open={showLoginModal}
-      title=">> LOGIN REQUIRED"
-      headline="Members Only"
+      title="로그인이 필요합니다"
+      headline="로그인 후 이용할 수 있어요"
       description="이 기능은 로그인 후 이용할 수 있습니다"
       cancelText="취소"
       confirmText="로그인"
@@ -108,8 +97,8 @@ export function MateHeader({
 
     <ActionPromptModal
       open={showAdultModal}
-      title=">> PROFILE INCOMPLETE"
-      headline="Complete Your Profile"
+      title="프로필 설정이 필요합니다"
+      headline="프로필을 먼저 완성해 주세요"
       description="성인 인증이 필요한 서비스입니다."
       cancelText="닫기"
       confirmText="프로필 설정하기"
@@ -119,8 +108,8 @@ export function MateHeader({
 
     <ActionPromptModal
       open={showUnderageModal}
-      title=">> ACCESS DENIED"
-      headline="Age Restricted"
+      title="이용할 수 없습니다"
+      headline="연령 제한 서비스예요"
       description="만 19세 이상만 이용할 수 있는 서비스입니다."
       cancelText="닫기"
       confirmText="확인"

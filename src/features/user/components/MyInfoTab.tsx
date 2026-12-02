@@ -1,10 +1,9 @@
-// src/features/user/components/MyInfoTab.tsx
-
+import { AvatarGlyph } from "../../../shared/components/AvatarGlyph";
 import React, { useState } from "react";
 import type { UserProfile } from "../hooks/useUserSetting";
 
 import styles from "../styles/UserSetting.module.css";
-import { Camera } from "lucide-react";
+import { Camera, ArrowRight } from "lucide-react";
 
 type MyInfoTabProps = {
   profile: UserProfile;
@@ -64,9 +63,9 @@ export default function MyInfoTab({
           }}
         >
           {profile.profileType === "CUSTOM" && profile.profileImage ? (
-            <img src={profile.profileImage} alt="Profile" />
+            <img src={profile.profileImage} alt="프로필" />
           ) : (
-            <span className={styles.avatarEmoji}>{profile.avatarEmoji}</span>
+            <span className={styles.avatarEmoji}><AvatarGlyph value={profile.avatarEmoji} /></span>
           )}
           <div className={styles.avatarOverlay}>
             <Camera size={20} />
@@ -75,7 +74,7 @@ export default function MyInfoTab({
 
         <div className={styles.avatarInfo}>
           <p className={styles.avatarDesc}>
-            동그란 프로필을 클릭하면 랜덤 아바타로 바뀝니다.
+            프로필을 클릭하면 랜덤 아바타로 바뀝니다.
           </p>
           <button
             className={styles.secondaryButton}
@@ -223,7 +222,7 @@ export default function MyInfoTab({
                     className={styles.suggestionItem}
                     onMouseDown={() => updateProfile({ mbti: type })}
                   >
-                    <span className={styles.clockIcon}>👉</span>
+                    <span className={styles.clockIcon}><ArrowRight size={14} className="tm-ico" aria-hidden="true" /></span>
                     {type}
                   </li>
                 ))}
