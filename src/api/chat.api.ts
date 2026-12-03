@@ -9,12 +9,13 @@ import type {
   CreateRoomRequest,
 } from "../features/chat/hooks/chat.types";
 import { getAccessToken } from "./api";
+import { API_BASE_URL } from "../shared/config/env";
 
 // ─────────────────────────────────────────────
 // 기본 설정
 // ─────────────────────────────────────────────
 
-const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
+const BASE_URL = API_BASE_URL;
 const CHAT_API = `${BASE_URL}/api/chat`;
 
 /**
