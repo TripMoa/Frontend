@@ -42,7 +42,7 @@ export default function NoticePage() {
           <div className="tm-empty__title">공지사항 준비 중</div>
           <div className={styles.keepAll}>
             현재 TripMoa 공지사항 기능을 정리하고 있습니다. 서비스 업데이트, 점검 일정,
-            주요 변경사항을 이곳에서 가장 먼저 안내드릴 예정입니다.
+            주요 변경사항을 여기에서 가장 먼저 안내드릴 예정입니다.
           </div>
         </div>
 

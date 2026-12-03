@@ -3,7 +3,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { checkEmail } from "../../../api/auth.api";
 import { MAX_TRIP_MEMBERS } from "../../../shared/config/tripLimits";
-import type { UserResponse } from "../../../types";
+import type { UserResponse } from "../../../types";
+import TmDateInput from "../../../shared/components/TmDateInput";
 import type {
   SelectedMember,
   TripCreateFormState,
@@ -176,27 +177,24 @@ export const TripCreateModal = ({
           <div className="tm-form-grid">
             <div className="tm-field">
               <label className="tm-label" htmlFor="mt-start">출발 날짜</label>
-              <input
+              <TmDateInput
                 id="mt-start"
-                type="date"
-                className="tm-input"
                 value={formData.tripStartDate}
                 min="1900-01-01"
                 max="9999-12-31"
-                onChange={(e) => handleStartDateChange(e.target.value)}
+                onChange={handleStartDateChange}
                 required
               />
             </div>
             <div className="tm-field">
               <label className="tm-label" htmlFor="mt-end">복귀 날짜</label>
-              <input
+              <TmDateInput
                 id="mt-end"
-                type="date"
                 className={`tm-input${isDateRangeValid ? "" : " tm-input--error"}`}
                 value={formData.tripEndDate}
                 min={formData.tripStartDate || "1900-01-01"}
                 max="9999-12-31"
-                onChange={(e) => handleEndDateChange(e.target.value)}
+                onChange={handleEndDateChange}
                 required
               />
             </div>

@@ -74,7 +74,7 @@ function MyStoriesPage({
             ‹ 여행기
           </button>
           <h1 className="tm-page-head__title">내 여행기</h1>
-          <p className="tm-page-head__desc">내가 쓴 여행기와 저장한 일정을 한곳에서 볼 수 있어요.</p>
+          <p className="tm-page-head__desc">내가 쓴 여행기와 저장한 일정을 한 화면에서 볼 수 있어요.</p>
         </div>
       </div>
 
