@@ -10,7 +10,9 @@ import RouteSection from "../components/RouteSection";
 import ExpenseSummary from "../components/ExpenseSummary";
 import { getRoutePreview, getExpensePreview } from "../../../api/stories.api";
 import type { StoryExpenses } from "../../../api/stories.api";
-import { showAlert } from "../../../shared/dialog/dialog";
+import { showAlert } from "../../../shared/dialog/dialog";
+import TmSelect from "../../../shared/components/TmSelect";
+import TmDateInput from "../../../shared/components/TmDateInput";
 
 interface WritePageProps {
   goBack: () => void;
@@ -21,140 +23,6 @@ interface WritePageProps {
   currentDraft?: any;
   drafts: any[];
   type?: "FREE" | "REVIEW";
-}
-
-// 기간 선택용 커스텀 드롭다운
-function CustomSelect({
-  value, options, onChange, disabled,
-}: {
-  value: string; options: string[]; onChange: (val: string) => void; disabled?: boolean;
-}) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  return (
-    <div ref={ref} style={{ position: "relative" }}>
-      <button
-        type="button"
-        className={`custom-select-trigger ${open ? "open" : ""}`}
-        onClick={() => { if (disabled) { void showAlert("여행 기간은 여행 일정에서 수정할 수 있습니다."); return; } setOpen(!open); }} style={{ width: "100%" }} 
-      >
-      
-        <span>{value}</span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-          style={{ transform: open ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s" }}
-        >
-          <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
-      {open && (
-        <div className="custom-select-dropdown">
-          {options.map((opt) => (
-            <div
-              key={opt}
-              className={`custom-select-option ${value === opt ? "selected" : ""}`}
-              onClick={() => { onChange(opt); setOpen(false); }}
-            >
-              {opt}
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-// 커스텀 날짜 선택 달력
-function CustomDatePicker({ value, onChange, disabled }: { value: string; onChange: (val: string) => void ; disabled?: boolean }) {
-  const [open, setOpen] = useState(false);
-  const [viewYear, setViewYear] = useState(() => value ? parseInt(value.split("-")[0]) : new Date().getFullYear());
-  const [viewMonth, setViewMonth] = useState(() => value ? parseInt(value.split("-")[1]) - 1 : new Date().getMonth());
-  const ref = useRef<HTMLDivElement>(null);
-
-  const MONTHS = ["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"];
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const getDaysInMonth = (year: number, month: number) => new Date(year, month + 1, 0).getDate();
-  const getFirstDayOfMonth = (year: number, month: number) => new Date(year, month, 1).getDay();
-
-  const handlePrevMonth = () => {
-    if (viewMonth === 0) { setViewMonth(11); setViewYear(viewYear - 1); } else setViewMonth(viewMonth - 1);
-  };
-  const handleNextMonth = () => {
-    if (viewMonth === 11) { setViewMonth(0); setViewYear(viewYear + 1); } else setViewMonth(viewMonth + 1);
-  };
-  const handleDayClick = (day: number) => {
-    const mm = String(viewMonth + 1).padStart(2, "0");
-    const dd = String(day).padStart(2, "0");
-    onChange(`${viewYear}-${mm}-${dd}`);
-    setOpen(false);
-  };
-
-  const displayValue = value
-    ? `${value.split("-")[0]}년 ${String(parseInt(value.split("-")[1]))}월 ${String(parseInt(value.split("-")[2]))}일`
-    : "날짜 선택...";
-
-  const daysInMonth = getDaysInMonth(viewYear, viewMonth);
-  const firstDay = getFirstDayOfMonth(viewYear, viewMonth);
-  const today = new Date();
-
-  return (
-    <div ref={ref} style={{ position: "relative" }}>
-      <button type="button" className="form-input custom-date-trigger" onClick={() => { if (disabled) { void showAlert("출발 날짜는 여행 일정에서 수정할 수 있습니다."); return; } setOpen(!open); }} >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <rect x="3" y="4" width="18" height="18" rx="2" />
-          <line x1="16" y1="2" x2="16" y2="6" />
-          <line x1="8" y1="2" x2="8" y2="6" />
-          <line x1="3" y1="10" x2="21" y2="10" />
-        </svg>
-        <span>{displayValue}</span>
-      </button>
-      {open && (
-        <div className="custom-calendar">
-          <div className="custom-calendar-header">
-            <button type="button" onClick={handlePrevMonth}>‹</button>
-            <span>{viewYear}년 {MONTHS[viewMonth]}</span>
-            <button type="button" onClick={handleNextMonth}>›</button>
-          </div>
-          <div className="custom-calendar-grid">
-            {["S","M","T","W","T","F","S"].map((d, i) => (
-              <div key={i} className="custom-calendar-weekday">{d}</div>
-            ))}
-            {Array.from({ length: firstDay }).map((_, i) => <div key={`empty-${i}`} />)}
-            {Array.from({ length: daysInMonth }).map((_, i) => {
-              const day = i + 1;
-              const isToday = viewYear === today.getFullYear() && viewMonth === today.getMonth() && day === today.getDate();
-              const isSelected = value === `${viewYear}-${String(viewMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-              return (
-                <button
-                  key={day} type="button"
-                  className={`custom-calendar-day ${isToday ? "today" : ""} ${isSelected ? "selected" : ""}`}
-                  onClick={() => handleDayClick(day)}
-                >
-                  {day}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </div>
-  );
 }
 
 function ReviewWritePage({
@@ -372,18 +240,21 @@ function ReviewWritePage({
             </div>
             <div>
               <label className="write-label">여행 기간</label>
-              <CustomSelect
+              <TmSelect
                 value={duration}
-                options={["선택하세요","당일치기","1박 2일","2박 3일","3박 4일","4박 5일","5박 6일","1주일 이상"]}
-                onChange={(val) => setDuration(val)} disabled={true}
+                options={["선택하세요","당일치기","1박 2일","2박 3일","3박 4일","4박 5일","5박 6일","1주일 이상"].map((o) => ({ value: o, label: o }))}
+                onChange={(val) => setDuration(val)}
+                locked
+                onLockedClick={() => { void showAlert("여행 기간은 여행 일정에서 수정할 수 있습니다."); }}
               />
             </div>
             <div>
               <label className="write-label">출발일</label>
-              <CustomDatePicker 
-                value={departureDate} 
+              <TmDateInput
+                value={departureDate}
                 onChange={(val) => setDepartureDate(val)}
-                disabled={true}
+                locked
+                onLockedClick={() => { void showAlert("출발일은 여행 일정에서 수정할 수 있습니다."); }}
               />
             </div>
           </div>

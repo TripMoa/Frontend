@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
+import TmSelect from "../../../shared/components/TmSelect";
 import { getTravelStyles } from "../../../api/auth.api";
 import type { TravelStyleOption } from "../../../types/auth.types";
 import "../styles/travelStory.css";
@@ -23,7 +24,7 @@ interface FilterSectionProps {
   tags: TravelStyleOption[];
 }
 
-// 공통 드롭다운 선택 컴포넌트
+// 라벨 + 공통 선택 목록
 function CustomSelect({
   label,
   value,
@@ -35,69 +36,15 @@ function CustomSelect({
   options: string[];
   onChange: (val: string) => void;
 }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  // 드롭다운 외부 클릭 시 닫기
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const isActive = value !== "전체" && value !== "";
-
   return (
-    <div className="tm-field filter-select-group" ref={ref}>
+    <div className="tm-field filter-select-group">
       <label className="tm-label filter-select-label">{label}</label>
-      <div className="custom-select-wrapper">
-        <button
-          type="button"
-          className={`custom-select-trigger ${open ? "open" : ""} ${isActive && !open ? "active" : ""}`}
-          onClick={() => setOpen(!open)}
-        >
-          <span>{value || "전체"}</span>
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            style={{
-              transform: open ? "rotate(180deg)" : "rotate(0deg)",
-              transition: "transform 0.2s",
-            }}
-          >
-            <path
-              d="M6 9l6 6 6-6"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
-
-        {open && (
-          <div className="custom-select-dropdown">
-            {options.map((opt) => (
-              <div
-                key={opt}
-                className={`custom-select-option ${value === opt ? "selected" : ""}`}
-                onClick={() => {
-                  onChange(opt);
-                  setOpen(false);
-                }}
-              >
-                {opt}
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      <TmSelect
+        ariaLabel={label}
+        value={value}
+        onChange={onChange}
+        options={options.map((opt) => ({ value: opt, label: opt }))}
+      />
     </div>
   );
 }
@@ -171,7 +118,7 @@ function FilterSection({ filters, setFilters }: FilterSectionProps) {
           <label className="tm-label filter-select-label">여행지</label>
           <input
             type="text"
-            className={`tm-input filter-search-input ${filters.destination ? "active" : ""}`}
+            className="tm-input filter-search-input"
             placeholder="장소 검색..."
             value={filters.destination}
             onChange={(e) => updateFilter("destination", e.target.value)}
