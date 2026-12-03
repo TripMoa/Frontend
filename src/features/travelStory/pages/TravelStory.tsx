@@ -197,7 +197,6 @@ selectedMembers: [],
       try {
         await copyItinerary(selectedItineraryStory.id, newTripId);
       } catch (placeError) {
-        console.error("장소 복사 실패:", placeError);
         alert("새 여행은 만들었지만 장소를 가져오지 못했어요.");
       }
     }

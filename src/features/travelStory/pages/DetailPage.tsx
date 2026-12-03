@@ -210,7 +210,7 @@ function DetailPage({
       setLiked(likedResult);
       setLikes((prev) => (likedResult ? prev + 1 : prev - 1));
     } catch (e) {
-      console.error("좋아요 실패", e);
+      alert("좋아요 처리에 실패했어요.");
     }
   };
 
@@ -342,7 +342,6 @@ function DetailPage({
       try {
         await copyItinerary(story.id, newTripId);
       } catch (placeError) {
-        console.error("장소 복사 실패:", placeError);
         alert("새 여행은 만들었지만 장소를 가져오지 못했어요.");
       }
     }
