@@ -9,6 +9,24 @@ import { regenerateTripInviteCode, updateTripInviteEnabled } from "../../../../a
 import { apiMessage } from "../../hooks/apiError";
 import WsConfirm from "./WsConfirm";
 
+// https 가 아닌 주소(http://서버IP 등)에서는 navigator.clipboard 를 쓸 수 없어서, 그때는 예전 방식으로 복사한다
+async function copyText(text: string): Promise<void> {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  const ok = document.execCommand("copy");
+  document.body.removeChild(ta);
+  if (!ok) throw new Error("copy failed");
+}
+
 const WorkspaceInviteBox: React.FC = () => {
   const { isOwner, tripId, tripDetail } = useTripContext();
   const { trip } = useWorkspaceCore();
@@ -44,7 +62,7 @@ const WorkspaceInviteBox: React.FC = () => {
     try {
       const { data } = await regenerateTripInviteCode(tripId);
       setOverride({ code: data.inviteCode, enabled: data.inviteEnabled });
-      setMsg({ text: "초대 링크를 새로 만들었어요. 이전 링크는 더 이상 쓸 수 없어요.", ok: true });
+      setMsg({ text: "초대 링크를 새로 만들었어요.\n이전 링크는 더 이상 쓸 수 없어요.", ok: true });
     } catch (e) {
       setMsg({ text: apiMessage(e, "링크를 만들지 못했어요. 잠시 후 다시 시도해주세요."), ok: false });
     } finally {
@@ -67,7 +85,7 @@ const WorkspaceInviteBox: React.FC = () => {
       return;
     }
     try {
-      await navigator.clipboard.writeText(link);
+      await copyText(link);
       setMsg({ text: "초대 링크를 복사했어요. 친구에게 공유해 보세요.", ok: true });
     } catch {
       setMsg({ text: "복사하지 못했어요. 브라우저 권한 또는 보안 설정을 확인해주세요.", ok: false });

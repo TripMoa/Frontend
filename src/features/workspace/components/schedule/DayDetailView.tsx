@@ -156,6 +156,8 @@ interface DayDetailViewProps {
   generationLock?: GenerationLock | null;
   /** DAY 탭 줄 오른쪽 버튼 자리 — 있으면 거기로 보낸다 */
   actionsSlot?: HTMLElement | null;
+  /** 빈 일차 안내에서 'AI 일정 생성'을 누르면 전체 탭의 AI 일정 창을 연다 */
+  onOpenAi?: () => void;
 }
 
 const DayDetailView: React.FC<DayDetailViewProps> = ({
@@ -164,6 +166,7 @@ const DayDetailView: React.FC<DayDetailViewProps> = ({
   nodes,
   savedPlaces,
   dayKeys = [],
+  onOpenAi,
   scheduledByDay = {},
   storageError = null,
   dayInfo,
@@ -476,7 +479,7 @@ const DayDetailView: React.FC<DayDetailViewProps> = ({
       {isEditing && (
         <button
           type="button"
-          className="tm-btn"
+          className="tm-btn tm-btn--sm"
           onClick={() => {
             // 저장한 장소가 하나도 없으면 고를 게 없으니 바로 검색으로
             const hasCandidates = savedPlaces.some((p) => p.category !== "숙소" && p.category !== "교통");
@@ -489,7 +492,7 @@ const DayDetailView: React.FC<DayDetailViewProps> = ({
       )}
       <button
         type="button"
-        className={`tm-btn${isEditing ? " tm-btn--primary" : ""}`}
+        className={`tm-btn tm-btn--sm${isEditing ? " tm-btn--primary" : ""}`}
         onClick={() => setEditRequested((v) => !v)}
         disabled={generationLocked}
         title={generationLocked ? "AI가 일정을 만드는 동안에는 일정을 수정할 수 없어요" : undefined}
@@ -534,6 +537,7 @@ const DayDetailView: React.FC<DayDetailViewProps> = ({
         {/* ── 왼쪽: 타임라인 노드 ── */}
         <div className="ws-day__list">
           {selectedIdx != null && nodes[selectedIdx] && setNodeStay && setNodePin && setNodeMemo ? (
+            <div className="ws-day__scroll">
             <StopDetailPanel
               key={nodes[selectedIdx].id}
               node={nodes[selectedIdx]}
@@ -569,12 +573,13 @@ const DayDetailView: React.FC<DayDetailViewProps> = ({
                   : undefined
               }
             />
+            </div>
           ) : (
             <>
               <div className="ws-day__bar">
                 <span className="ws-cap">
                   {captionDate}
-                  <b>{nodes.length}곳</b>
+                  <b>{nodes.length}개 장소</b>
                 </span>
                 {autoOn && nodes.length > 0 && (
                   <div className="ws-day__modes" role="group" aria-label="보기 방식">
@@ -592,6 +597,7 @@ const DayDetailView: React.FC<DayDetailViewProps> = ({
                   </div>
                 )}
               </div>
+              <div className="ws-day__scroll">
               {showBoard && isEditing && (
                 <p className="tm-hint ws-day__hint">카드를 끌면 순서가, 아래 손잡이를 끌면 머무는 시간이 바뀌어요</p>
               )}
@@ -606,7 +612,30 @@ const DayDetailView: React.FC<DayDetailViewProps> = ({
                   onOpen={selectNode}
                 />
               ) : nodes.length === 0 ? (
-                <div className="tm-empty">아직 추가된 장소가 없어요</div>
+                <div className="tm-empty ws-day__empty">
+                  <span className="tm-empty__title">아직 추가된 장소가 없어요</span>
+                  <span className="tm-hint">AI로 전체 일정을 만들거나, 장소를 직접 넣어 보세요</span>
+                  <div className="ws-day__empty-acts">
+                    {onOpenAi && (
+                      <button type="button" className="tm-btn tm-btn--sm tm-btn--primary" onClick={onOpenAi} disabled={generationLocked}>
+                        AI 일정 생성
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="tm-btn tm-btn--sm"
+                      disabled={generationLocked}
+                      onClick={() => {
+                        setEditRequested(true);
+                        const hasCandidates = savedPlaces.some((p) => p.category !== "숙소" && p.category !== "교통");
+                        if (hasCandidates) setIsPickerOpen(true);
+                        else setIsAddNodeModalOpen(true);
+                      }}
+                    >
+                      + 장소 추가
+                    </button>
+                  </div>
+                </div>
               ) : (
                 nodes.map((n, idx) => {
                   const color = CATEGORY_COLOR[n.placeInfo?.category ?? ""] || "var(--tm-line-strong)";
@@ -711,6 +740,7 @@ const DayDetailView: React.FC<DayDetailViewProps> = ({
                   );
                 })
               )}
+              </div>
             </>
           )}
         </div>
@@ -730,7 +760,7 @@ const DayDetailView: React.FC<DayDetailViewProps> = ({
           {/* 좌표 없는 장소 안내 */}
           {mapLoaded && mapPlaces.length > 0 && mapPlaces.length < nodes.filter((n) => n.placeInfo?.name).length && (
             <div className="tm-tag tm-tag--dark ws-all__mapcount">
-              {mapPlaces.length}/{nodes.filter((n) => n.placeInfo?.name).length}곳 표시 중 · 좌표 없는 장소는 제외
+              {mapPlaces.length}/{nodes.filter((n) => n.placeInfo?.name).length}개 장소 표시 중 · 좌표 없는 장소는 제외
             </div>
           )}
 

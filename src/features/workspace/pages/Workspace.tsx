@@ -9,6 +9,7 @@ import {
 import WorkspaceLayout from "../components/layout/WorkspaceLayout";
 import WorkspaceSidebar from "../components/layout/WorkspaceSidebar";
 import WorkspaceCenter from "../components/layout/WorkspaceCenter";
+import WorkspaceTour from "../components/layout/WorkspaceTour";
 import { useNotices } from "../hooks/useNotices";
 
 /* =========================
@@ -26,6 +27,7 @@ const WorkspaceContent: React.FC = () => {
 
         {/* WorkspaceRight 미사용 */}
       </WorkspaceLayout>
+      <WorkspaceTour />
     </>
   );
 };
