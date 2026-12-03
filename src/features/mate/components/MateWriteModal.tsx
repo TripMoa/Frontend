@@ -1,5 +1,7 @@
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
+import "react-datepicker/dist/react-datepicker.css";
+import TmSelect from "../../../shared/components/TmSelect";
+import TmDateInput from "../../../shared/components/TmDateInput";
+import { dateToIso, isoToDate } from "../../../shared/utils/format";
 import {
   TRANSPORT_OPTIONS,
   AGE_GROUP_OPTIONS,
@@ -69,32 +71,22 @@ export function MateWriteModal({
           <div className="mate-grid2">
             <div className="mate-field">
               <label className="mate-lb mate-lb--req" htmlFor="mate-write-start">출발일</label>
-              <DatePicker
+              <TmDateInput
                 id="mate-write-start"
-                selected={startDate}
-                onChange={setStartDate}
-                dateFormat="yyyy-MM-dd"
-                placeholderText="출발일"
-                className="tm-input"
-                wrapperClassName="mate-date"
-                calendarClassName="tm-datepicker"
-                popperClassName="tm-datepicker-popper"
+                value={dateToIso(startDate)}
+                onChange={(v) => setStartDate(isoToDate(v))}
+                placeholder="출발일"
                 required
               />
             </div>
             <div className="mate-field">
               <label className="mate-lb mate-lb--req" htmlFor="mate-write-end">도착일</label>
-              <DatePicker
+              <TmDateInput
                 id="mate-write-end"
-                selected={endDate}
-                onChange={setEndDate}
-                dateFormat="yyyy-MM-dd"
-                placeholderText="도착일"
-                minDate={startDate || undefined}
-                className="tm-input"
-                wrapperClassName="mate-date"
-                calendarClassName="tm-datepicker"
-                popperClassName="tm-datepicker-popper"
+                value={dateToIso(endDate)}
+                onChange={(v) => setEndDate(isoToDate(v))}
+                min={dateToIso(startDate) || undefined}
+                placeholder="도착일"
                 required
               />
             </div>
@@ -120,18 +112,13 @@ export function MateWriteModal({
             </div>
             <div className="mate-field">
               <label className="mate-lb mate-lb--req" htmlFor="mate-write-transport">이동수단</label>
-              <select
+              <TmSelect
                 id="mate-write-transport"
-                className="tm-select"
                 value={selectedTransport}
-                onChange={(e) => setSelectedTransport(e.target.value)}
-                required
-              >
-                <option value="" disabled>선택하세요</option>
-                {TRANSPORT_OPTIONS.map((t) => (
-                  <option key={t} value={t}>{t}</option>
-                ))}
-              </select>
+                onChange={setSelectedTransport}
+                placeholder="선택하세요"
+                options={TRANSPORT_OPTIONS.map((t) => ({ value: t, label: t }))}
+              />
             </div>
 
             <div className="mate-field">
@@ -164,29 +151,21 @@ export function MateWriteModal({
 
             <div className="mate-field">
               <label className="mate-lb" htmlFor="mate-write-gender">선호 성별</label>
-              <select
+              <TmSelect
                 id="mate-write-gender"
-                className="tm-select"
                 value={selectedGender || "무관"}
-                onChange={(e) => setSelectedGender(e.target.value)}
-              >
-                {GENDER_OPTIONS.filter(g => g !== "전체").map((g) => (
-                  <option key={g} value={g}>{g}</option>
-                ))}
-              </select>
+                onChange={setSelectedGender}
+                options={GENDER_OPTIONS.filter((g) => g !== "전체").map((g) => ({ value: g, label: g }))}
+              />
             </div>
             <div className="mate-field">
               <label className="mate-lb" htmlFor="mate-write-age">선호 나이</label>
-              <select
+              <TmSelect
                 id="mate-write-age"
-                className="tm-select"
                 value={selectedAgeGroup || "전체"}
-                onChange={(e) => setSelectedAgeGroup(e.target.value)}
-              >
-                {AGE_GROUP_OPTIONS.map((a) => (
-                  <option key={a} value={a}>{a}</option>
-                ))}
-              </select>
+                onChange={setSelectedAgeGroup}
+                options={AGE_GROUP_OPTIONS.map((a) => ({ value: a, label: a }))}
+              />
             </div>
           </div>
 

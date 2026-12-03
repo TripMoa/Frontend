@@ -1,8 +1,9 @@
 import { useState, useEffect, type ReactNode } from "react";
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
 import { GENDER_OPTIONS, AGE_GROUP_OPTIONS } from "../hooks/mate.constants";
-import { getTravelStyles } from "../../../api/auth.api";
+import { getTravelStyles } from "../../../api/auth.api";
+import TmSelect from "../../../shared/components/TmSelect";
+import TmDateInput from "../../../shared/components/TmDateInput";
+import { dateToIso, isoToDate } from "../../../shared/utils/format";
 
 interface MateFiltersProps {
   locationFilter: string;
@@ -63,55 +64,42 @@ export function MateFilters({
 
         <div className="mate-field">
           <label className="mate-lb" htmlFor="mate-filter-date">날짜</label>
-          <DatePicker
+          <TmDateInput
             id="mate-filter-date"
-            selected={dateFilter}
-            onChange={(date: Date | null) => {
-              setDateFilter(date);
+            value={dateToIso(dateFilter)}
+            onChange={(v) => {
+              setDateFilter(isoToDate(v));
               setCurrentPage(1);
             }}
-            dateFormat="yyyy-MM-dd"
-            placeholderText="날짜 선택..."
-            className="tm-input"
-            wrapperClassName="mate-date"
-            calendarClassName="tm-datepicker"
-            popperClassName="tm-datepicker-popper"
-            isClearable
+            placeholder="날짜 선택..."
+            clearable
           />
         </div>
 
         <div className="mate-field">
           <label className="mate-lb" htmlFor="mate-filter-gender">성별</label>
-          <select
+          <TmSelect
             id="mate-filter-gender"
-            className="tm-select"
             value={genderFilter}
-            onChange={(e) => {
-              setGenderFilter(e.target.value);
+            onChange={(v) => {
+              setGenderFilter(v);
               setCurrentPage(1);
             }}
-          >
-            {GENDER_FILTER_OPTIONS.map((option) => (
-              <option key={option} value={option}>{option}</option>
-            ))}
-          </select>
+            options={GENDER_FILTER_OPTIONS.map((option) => ({ value: option, label: option }))}
+          />
         </div>
 
         <div className="mate-field">
           <label className="mate-lb" htmlFor="mate-filter-age">나이</label>
-          <select
+          <TmSelect
             id="mate-filter-age"
-            className="tm-select"
             value={ageFilter}
-            onChange={(e) => {
-              setAgeFilter(e.target.value);
+            onChange={(v) => {
+              setAgeFilter(v);
               setCurrentPage(1);
             }}
-          >
-            {AGE_GROUP_OPTIONS.map((option) => (
-              <option key={option} value={option}>{option}</option>
-            ))}
-          </select>
+            options={AGE_GROUP_OPTIONS.map((option) => ({ value: option, label: option }))}
+          />
         </div>
 
         {actions && <div className="mate-fb__actions">{actions}</div>}
