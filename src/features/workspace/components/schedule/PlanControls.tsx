@@ -3,7 +3,8 @@
 // 계산되는 일정의 "언제" 블록 — 시작 · 끝 · 머무는 시간(− / + 버튼)과 "시작 시각 고정".
 // 화면은 값을 서버에 보내기만 하고, 그 결과로 바뀌는 시각은 서버(엔진)가 계산해 돌려준다.
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import TmTimeInput from "../../../../shared/components/TmTimeInput";
 
 const STAY_STEP = 10;
 const STAY_MIN = 10;
@@ -21,22 +22,19 @@ export const ClockInput: React.FC<{
   // 입력 중인 값 — 저장이 끝나거나 취소되면 비우고, 그다음부터는 서버가 준 값을 그대로 보여준다
   const [draft, setDraft] = useState<string | null>(null);
 
-  const commit = async () => {
-    const pending = draft;
-    if (pending && pending !== value) await onCommit(pending);
+  const commit = async (v: string) => {
+    if (v && v !== value) await onCommit(v);
     setDraft(null);
   };
 
   return (
-    <input
-      type="time"
+    <TmTimeInput
       className="tm-input ws-clock"
       value={draft ?? value ?? ""}
       title={title}
-      aria-label={label}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={() => void commit()}
-      onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+      ariaLabel={label}
+      onChange={setDraft}
+      onCommit={(v) => void commit(v)}
       onClick={(e) => e.stopPropagation()}
       style={{ width }}
     />

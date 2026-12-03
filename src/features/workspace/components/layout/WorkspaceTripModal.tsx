@@ -1,6 +1,7 @@
 // src/features/workspace/components/layout/WorkspaceTripModal.tsx
 // "여행 수정" 창 — 디자인 기준(시안): 좁은 모달 · 제목 · 출발/복귀 날짜 · [취소][저장].
-import React, { useState } from "react";
+import React, { useState } from "react";
+import TmDateInput from "../../../../shared/components/TmDateInput";
 
 export interface TripData {
   title: string;
@@ -60,28 +61,24 @@ const WorkspaceTripModal: React.FC<EditTripModalProps> = ({ init, onClose, onSav
           <div className="ws-when ws-when--2 ws-trip__dates">
             <div className="ws-when__cell">
               <label className="ws-when__l" htmlFor="ws-trip-start">출발 날짜</label>
-              <input
+              <TmDateInput
                 id="ws-trip-start"
-                type="date"
                 className="tm-input ws-when__in"
-                name="startDate"
                 value={formData.startDate}
                 min="1900-01-01"
                 max="9999-12-31"
-                onChange={handleChange}
+                onChange={(v) => setFormData((prev) => ({ ...prev, startDate: v }))}
               />
             </div>
             <div className="ws-when__cell">
               <label className="ws-when__l" htmlFor="ws-trip-end">복귀 날짜</label>
-              <input
+              <TmDateInput
                 id="ws-trip-end"
-                type="date"
                 className={`tm-input ws-when__in${isDateRangeValid ? "" : " tm-input--error"}`}
-                name="endDate"
                 value={formData.endDate}
                 min={formData.startDate || "1900-01-01"}
                 max="9999-12-31"
-                onChange={handleChange}
+                onChange={(v) => setFormData((prev) => ({ ...prev, endDate: v }))}
               />
             </div>
           </div>

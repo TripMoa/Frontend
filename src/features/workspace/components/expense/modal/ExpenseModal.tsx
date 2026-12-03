@@ -13,7 +13,9 @@ import type {
   SplitMode,
 } from "../../../hooks/expense.ui.types";
 import { API_BASE_URL } from "../../../../../shared/config/env";
+import TmSelect from "../../../../../shared/components/TmSelect";
 import type { ScheduleItemOption } from "../../../../../types/scheduleItemOption.types";
+import TmDateInput from "../../../../../shared/components/TmDateInput";
 
 interface Props {
   store: UseExpensesStore;
@@ -91,6 +93,16 @@ const calcEqualSplit = (
   return out;
 };
 
+// 일정에 담긴 장소의 카테고리 → 지출 카테고리
+const PLACE_TO_EXPENSE_CAT: Record<string, string> = {
+  관광: "TICKET",
+  맛집: "FOOD",
+  카페: "FOOD",
+  쇼핑: "SHOP",
+  숙소: "STAY",
+  교통: "TRANS",
+};
+
 const ExpenseModal: React.FC<Props> = ({
   store,
   scheduleItemOptions = [],
@@ -158,6 +170,25 @@ const ExpenseModal: React.FC<Props> = ({
   type PromptMode = "notice" | "confirm";
 
   const [submitted, setSubmitted] = useState(false);
+  // 일정을 연결하면 날짜·상호명은 일정에서 가져온다 — 직접 고치고 싶을 때만 입력 칸을 연다
+  const [manualFields, setManualFields] = useState(false);
+  const lastAutoStore = useRef("");
+  const catTouched = useRef(false); // 사용자가 카테고리를 직접 골랐으면 더는 자동으로 바꾸지 않는다
+  const initialLinkApplied = useRef(false);
+  const applyLink = (id: number | null) => {
+    setScheduleItemId(id);
+    const it = id == null ? null : scheduleItemOptions.find((o) => o.id === id);
+    if (!it) return;
+    if (it.date) setDate(it.date);
+    if (storeName.trim() && storeName !== lastAutoStore.current && storeName !== it.title) {
+      setManualFields(true); // 직접 쓴 상호명은 지우지 않고 보이게 둔다
+    } else {
+      setStoreName(it.title);
+    }
+    lastAutoStore.current = it.title;
+    const linkedCat = it.category ? PLACE_TO_EXPENSE_CAT[it.category] : undefined;
+    if (linkedCat && !catTouched.current) setCat(linkedCat);
+  };
   const [moreOpen, setMoreOpen] = useState(false); // 자세한 설정(카테고리·결제 수단·분할·일정 연결)
 
   const [prompt, setPrompt] = useState<{
@@ -319,6 +350,23 @@ const ExpenseModal: React.FC<Props> = ({
   ]);
 
   useEffect(() => {
+    if (!isExpenseModalOpen) {
+      initialLinkApplied.current = false;
+      return;
+    }
+    setManualFields(!!editingId);
+    catTouched.current = !!editingId;
+  }, [isExpenseModalOpen, editingId]);
+
+  // 일정 상세에서 들어온 경우처럼 처음부터 연결돼 있으면 한 번만 채운다
+  useEffect(() => {
+    if (!isExpenseModalOpen || editingId || initialScheduleItemId == null || initialLinkApplied.current) return;
+    if (!scheduleItemOptions.some((o) => o.id === initialScheduleItemId)) return;
+    initialLinkApplied.current = true;
+    applyLink(initialScheduleItemId);
+  }, [isExpenseModalOpen, editingId, initialScheduleItemId, scheduleItemOptions]);
+
+  useEffect(() => {
     if (!autoIncludePayer || !payer) return;
 
     setInvolved((prev) => (prev.includes(payer) ? prev : [...prev, payer]));
@@ -356,7 +404,6 @@ const ExpenseModal: React.FC<Props> = ({
     if (!expenseKind) return "지출 유형을 선택해주세요";
     if (!date) return "날짜를 입력해주세요";
     if (!storeName.trim()) return "상호명을 입력해주세요";
-    if (!title.trim()) return "항목을 입력해주세요";
     if (total <= 0) return "금액은 0원보다 커야 해요";
     if (!payer) return "결제자를 선택해주세요";
     if (!involved.length) return "참여자를 선택해주세요";
@@ -377,7 +424,6 @@ const ExpenseModal: React.FC<Props> = ({
 
   const dateError = submitted && !date;
   const storeNameError = submitted && !storeName.trim();
-  const titleError = submitted && !title.trim();
   const amountError = submitted && total <= 0;
   const payerError = submitted && !payer;
   const involvedError = submitted && !involved.length;
@@ -563,7 +609,10 @@ const ExpenseModal: React.FC<Props> = ({
         handleCostInput(String(autofill.totalAmount));
       }
       if (autofill.payMethod) setMethod(autofill.payMethod);
-      if (autofill.category) setCat(autofill.category);
+      if (autofill.category) {
+        catTouched.current = true;
+        setCat(autofill.category);
+      }
 
       showNotice("자동 입력 완료", "영수증 정보가 입력값에 반영되었습니다.");
       console.log("OCR autofill:", data.autofill);
@@ -717,10 +766,11 @@ const ExpenseModal: React.FC<Props> = ({
     ETC: "기타",
   };
   const METHOD_NAME: Record<string, string> = { CARD: "카드", CASH: "현금", QR: "QR·간편결제" };
-  const linkedLabel = scheduleItemId != null ? "일정 연결됨" : "연결 없음";
-  const moreSummary = `${CAT_NAME[cat] ?? cat} · ${METHOD_NAME[method] ?? method} · ${
+  const moreSummary = `${METHOD_NAME[method] ?? method} · ${
     splitMode === "EQUAL" ? "균등 분할" : "금액 지정"
-  } · ${linkedLabel}`;
+  }`;
+  const linkedItem = scheduleItemId != null ? scheduleItemOptions.find((o) => o.id === scheduleItemId) : undefined;
+  const linkedDup = !!linkedItem?.date && !manualFields; // 날짜·상호명을 일정에서 가져온 상태
   const star = <span className="ws-req" aria-hidden="true">*</span>;
 
   return (
@@ -772,19 +822,47 @@ const ExpenseModal: React.FC<Props> = ({
               </div>
             )}
 
+            {scheduleItemOptions.length > 0 && (
+              <div className="ws-fld ws-expm__link">
+                <label className="ws-when__l" htmlFor="ws-ex-link">연결할 일정</label>
+                <TmSelect
+                  id="ws-ex-link"
+                  value={scheduleItemId != null ? String(scheduleItemId) : ""}
+                  onChange={(v) => applyLink(v ? Number(v) : null)}
+                  groups={[
+                    { options: [{ value: "", label: "연결 안 함" }] },
+                    ...Object.entries(groupedScheduleItemsByDay).map(([day, items]) => ({
+                      label: day,
+                      options: items.map((item) => ({
+                        value: String(item.id),
+                        label: `${item.time} · ${item.title}`,
+                        display: `${day} · ${item.time} · ${item.title}`,
+                      })),
+                    })),
+                  ]}
+                />
+                {linkedDup && linkedItem && (
+                  <div className="ws-expm__linked">
+                    <span className="tm-hint">날짜 {linkedItem.date} · 상호명 {linkedItem.title}(으)로 채웠어요</span>
+                    <button type="button" className="tm-btn tm-btn--link" onClick={() => setManualFields(true)}>직접 수정</button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className={linkedDup ? "ws-expm__pair" : undefined}>
             <div className="ws-when ws-when--2 ws-expm__row">
-              <div className="ws-when__cell">
+              <div className="ws-when__cell ws-when__cell--dup">
                 <label className="ws-when__l" htmlFor="ws-ex-d">날짜 {star}</label>
-                <input
+                <TmDateInput
                   id="ws-ex-d"
                   className={`tm-input ws-when__in${dateError ? " tm-input--error" : ""}`}
-                  type="date"
                   value={date}
                   min="1900-01-01"
                   max="9999-12-31"
-                  onChange={(e) => {
+                  onChange={(v) => {
                     setSubmitted(false);
-                    setDate(e.target.value);
+                    setDate(v);
                   }}
                 />
                 {dateError && <div className="tm-field__error">날짜를 입력해주세요.</div>}
@@ -807,21 +885,7 @@ const ExpenseModal: React.FC<Props> = ({
             </div>
 
             <div className="ws-when ws-when--2 ws-expm__row">
-              <div className="ws-when__cell">
-                <label className="ws-when__l" htmlFor="ws-ex-t">항목 {star}</label>
-                <input
-                  id="ws-ex-t"
-                  className={`tm-input ws-when__in${titleError ? " tm-input--error" : ""}`}
-                  type="text"
-                  value={titleError ? "" : title}
-                  placeholder={titleError ? "항목을 입력해주세요." : "예: 점심"}
-                  onChange={(e) => {
-                    setSubmitted(false);
-                    setTitle(e.target.value);
-                  }}
-                />
-              </div>
-              <div className="ws-when__cell">
+              <div className="ws-when__cell ws-when__cell--dup">
                 <label className="ws-when__l" htmlFor="ws-ex-s">상호명 {star}</label>
                 <input
                   id="ws-ex-s"
@@ -835,20 +899,52 @@ const ExpenseModal: React.FC<Props> = ({
                   }}
                 />
               </div>
+              <div className="ws-when__cell">
+                <label className="ws-when__l" htmlFor="ws-ex-t">내용</label>
+                <input
+                  id="ws-ex-t"
+                  className="tm-input ws-when__in"
+                  type="text"
+                  value={title}
+                  placeholder="예: 점심"
+                  onChange={(e) => {
+                    setSubmitted(false);
+                    setTitle(e.target.value);
+                  }}
+                />
+              </div>
+            </div>
+            </div>
+
+            <div className="ws-fld">
+              <span className="ws-when__l">카테고리 {star}</span>
+              <div className="tm-row tm-row--wrap tm-gap-2" role="group" aria-label="카테고리">
+                {Object.keys(CAT_NAME).map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    className={`tm-pill${cat === k ? " is-on" : ""}`}
+                    aria-pressed={cat === k}
+                    onClick={() => {
+                      catTouched.current = true;
+                      setCat(k);
+                    }}
+                  >
+                    {CAT_NAME[k]}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="ws-fld">
               <label className="ws-when__l" htmlFor="ws-ex-p">결제자 {star}</label>
-              <select
+              <TmSelect
                 id="ws-ex-p"
-                className={`tm-select${payerError ? " tm-input--error" : ""}`}
+                className={payerError ? "tm-input--error" : ""}
                 value={payer}
-                onChange={(e) => handlePayerChange(e.target.value as ExpenseMember)}
-              >
-                {expenseMembers.map((member) => (
-                  <option key={member} value={member}>{member}</option>
-                ))}
-              </select>
+                onChange={(v) => handlePayerChange(v as ExpenseMember)}
+                options={expenseMembers.map((member) => ({ value: member, label: member }))}
+              />
               {payerError && <div className="tm-field__error">결제자를 선택해주세요.</div>}
               <label className="tm-check ws-expm__auto">
                 <input
@@ -948,15 +1044,6 @@ const ExpenseModal: React.FC<Props> = ({
             {moreOpen && (
               <div className="ws-aimore">
                 <div className="ws-fld">
-                  <label className="ws-when__l" htmlFor="ws-ex-cat">카테고리</label>
-                  <select id="ws-ex-cat" className="tm-select" value={cat} onChange={(e) => setCat(e.target.value)}>
-                    {Object.keys(CAT_NAME).map((k) => (
-                      <option key={k} value={k}>{CAT_NAME[k]}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="ws-fld">
                   <span className="ws-when__l">결제 수단</span>
                   <div className="tm-seg ws-aiseg" role="group" aria-label="결제 수단">
                     {Object.keys(METHOD_NAME).map((k) => (
@@ -999,29 +1086,6 @@ const ExpenseModal: React.FC<Props> = ({
                     </p>
                   )}
                 </div>
-
-                {scheduleItemOptions.length > 0 && (
-                  <div className="ws-fld">
-                    <label className="ws-when__l" htmlFor="ws-ex-link">연결할 일정</label>
-                    <select
-                      id="ws-ex-link"
-                      className="tm-select"
-                      value={scheduleItemId ?? ""}
-                      onChange={(e) => setScheduleItemId(e.target.value ? Number(e.target.value) : null)}
-                    >
-                      <option value="">연결 안 함</option>
-                      {Object.entries(groupedScheduleItemsByDay).map(([day, items]) => (
-                        <optgroup key={day} label={day}>
-                          {items.map((item) => (
-                            <option key={item.id} value={item.id}>
-                              {item.time} · {item.title}
-                            </option>
-                          ))}
-                        </optgroup>
-                      ))}
-                    </select>
-                  </div>
-                )}
               </div>
             )}
           </div>

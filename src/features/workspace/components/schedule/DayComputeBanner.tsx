@@ -7,6 +7,7 @@ import React, { useState } from "react";
 import type { DayInfo, TimelineNode } from "../../hooks/useTimeline";
 import { ClockInput } from "./PlanControls";
 import { showConfirm } from "../../../../shared/dialog/dialog";
+import TmSelect from "../../../../shared/components/TmSelect";
 
 const TRANSPORT_MODES = ["택시", "대중교통", "도보"];
 
@@ -89,26 +90,25 @@ const DayComputeBanner: React.FC<Props> = ({
           <label>
             시작
             {isEditing
-              ? <ClockInput value={dayInfo.startTime} onCommit={(v) => onSettings({ startTime: v })} label="하루 시작 시각" width="136px" />
+              ? <ClockInput value={dayInfo.startTime} onCommit={(v) => onSettings({ startTime: v })} label="하루 시작 시각" width="112px" />
               : <b>{dayInfo.startTime ?? "-"}</b>}
           </label>
           <label>
             종료
             {isEditing
-              ? <ClockInput value={dayInfo.endTime} onCommit={(v) => onSettings({ endTime: v })} label="하루 종료 시각" width="136px" />
+              ? <ClockInput value={dayInfo.endTime} onCommit={(v) => onSettings({ endTime: v })} label="하루 종료 시각" width="112px" />
               : <b>{dayInfo.endTime ?? "-"}</b>}
           </label>
           <label>
             이동수단
             {isEditing ? (
-              <select
-                className="tm-select"
+              <TmSelect
+                ariaLabel="이동수단"
                 value={dayInfo.transportMode ?? ""}
-                onChange={(e) => void onSettings({ transportMode: e.target.value })}
-              >
-                {!dayInfo.transportMode && <option value="">-</option>}
-                {TRANSPORT_MODES.map((m) => <option key={m} value={m}>{m}</option>)}
-              </select>
+                onChange={(v) => void onSettings({ transportMode: v })}
+                placeholder="-"
+                options={TRANSPORT_MODES.map((m) => ({ value: m, label: m }))}
+              />
             ) : (
               <b>{dayInfo.transportMode ?? "-"}</b>
             )}
@@ -141,15 +141,14 @@ const DayComputeBanner: React.FC<Props> = ({
             {moveNode && otherDays.length > 0 && (
               <span className="tm-row tm-gap-2">
                 ‘{moveNode.title}’을(를)
-                <select
-                  className="tm-select ws-auto__move"
-                  aria-label="다른 날로 옮기기"
+                <TmSelect
+                  className="ws-auto__move"
+                  ariaLabel="다른 날로 옮기기"
                   value=""
-                  onChange={(e) => { if (e.target.value) onMoveNode(moveIdx, e.target.value); }}
-                >
-                  <option value="">다른 날로 옮기기 ▸</option>
-                  {otherDays.map((d) => <option key={d} value={d}>{d}</option>)}
-                </select>
+                  onChange={(v) => { if (v) onMoveNode(moveIdx, v); }}
+                  placeholder="다른 날로 옮기기 ▸"
+                  options={otherDays.map((d) => ({ value: d, label: d }))}
+                />
               </span>
             )}
           </div>
