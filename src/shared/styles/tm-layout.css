@@ -13,7 +13,7 @@
 .tm-menu-btn { display: inline-flex; align-items: center; height: var(--tm-h-btn); padding: 0 16px; border: var(--tm-bd-thin); background: var(--tm-ink); color: var(--tm-paper); font: 800 var(--tm-fs-md)/1 var(--tm-font); white-space: nowrap; cursor: pointer; transition: background var(--tm-ease); }
 .tm-menu-btn:hover { background: var(--tm-red-strong); border-color: var(--tm-red-strong); }
 .tm-menu-btn:focus-visible { outline: 3px solid var(--tm-yellow); outline-offset: 2px; }
-.tm-menu-overlay { position: fixed; inset: 0; z-index: var(--tm-z-overlay); display: none; overflow-y: auto; background: var(--tm-yellow); }
+.tm-menu-overlay { position: fixed; inset: 0; z-index: calc(var(--tm-z-overlay) + 50); display: none; overflow-y: auto; background: var(--tm-yellow); }
 .tm-menu-overlay.is-open { display: block; }
 .tm-menu-overlay__in { max-width: 760px; margin: 0 auto; padding: 22px 28px 60px; }
 .tm-menu-overlay__head { display: flex; align-items: center; justify-content: space-between; height: 48px; margin-bottom: 10px; }
