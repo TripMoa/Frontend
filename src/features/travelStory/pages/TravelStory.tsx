@@ -1,4 +1,3 @@
-import { Camera } from "lucide-react";
 import { useState, useRef, useEffect } from 'react';
 import FilterSection from '../components/FilterSection';
 import StoryCard from '../components/StoryCard';
@@ -13,12 +12,11 @@ import type { Story } from '../../../api/stories.api';
 import CustomAlert from '../components/modals/CustomAlert';
 import { TripCreateModal } from "../../myTrips/components/TripCreateModal";
 import { createTrip } from "../../../api/trip.api";
-import { getPlaces, createPlace } from "../../../api/place.api";
+import { copyItinerary } from "../../../api/stories.api";
 import { useLocation, useParams, useNavigate } from "react-router-dom";
 import DeleteModal from '../components/modals/DeleteModal';
 import { useTravelStory } from '../hooks';
 import '../styles/travelStory.css';
-import { showAlert } from "../../../shared/dialog/dialog";
 
 const SORT_OPTIONS = ['기본 순서', '예산 높은 순', '예산 낮은 순', '조회수 높은 순', '좋아요 많은 순'];
 
@@ -26,7 +24,7 @@ const SORT_OPTIONS = ['기본 순서', '예산 높은 순', '예산 낮은 순',
 function EmptyState({ title, desc }: { title: string; desc: string }) {
   return (
     <div className="tm-empty emptyState" style={{ marginTop: '40px' }}>
-      <span className="tm-empty__icon" aria-hidden="true"><Camera size={28} className="tm-ico" /></span>
+      <span className="tm-empty__icon" aria-hidden="true">📷</span>
       <div className="tm-empty__title">{title}</div>
       <div>{desc}</div>
     </div>
@@ -197,26 +195,15 @@ selectedMembers: [],
 
     if (selectedItineraryStory?.tripId) {
       try {
-        const placesRes = await getPlaces(selectedItineraryStory.tripId);
-
-        for (const place of placesRes.data) {
-          await createPlace({
-            tripId: newTripId,
-            name: place.name,
-            address: place.address,
-            category: place.category,
-            lat: place.lat,
-            lng: place.lng,
-          });
-        }
+        await copyItinerary(selectedItineraryStory.id, newTripId);
       } catch (placeError) {
-        console.error("장소 복사 실패:", placeError);
+        alert("새 여행은 만들었지만 장소를 가져오지 못했어요.");
       }
     }
 
     navigate(`/workspace/${newTripId}`);
-  } catch {
-    void showAlert("여행 계획 생성에 실패했습니다.");
+  } catch (e) {
+    alert("여행 계획 생성에 실패했습니다.");
   } finally {
     setIsSubmittingTrip(false);
     setShowTripModal(false);
@@ -255,7 +242,7 @@ selectedMembers: [],
       <div className="travel-story-app">
         <div className="ts-loading">
           <div className="ts-spinner" />
-          <div>불러오는 중...</div>
+          <div>LOADING...</div>
         </div>
       </div>
     );
@@ -272,7 +259,7 @@ selectedMembers: [],
   if (hook.error) {
     return (
       <div className="travel-story-app">
-        <div className="ts-error">오류가 발생했어요.</div>
+        <div className="ts-error">ERROR</div>
       </div>
     );
   }
@@ -287,13 +274,14 @@ selectedMembers: [],
           {/* 제목줄 */}
           <div className="tm-page-head ts-page-head">
             <div className="tm-page-head__text">
+              <span className="tm-tag tm-tag--dark ts-page-head__tag">VERIFIED DATA</span>
               <h1 className="ts-page-head__title">여행기</h1>
-              <p className="tm-page-head__desc">검증된 여행 사진 기록을 확인해 보세요.</p>
+              <p className="tm-page-head__desc">검증된 여행 사진 로그를 확인하십시오.</p>
             </div>
 
             <div className="tm-page-head__actions">
               <button className="tm-btn" onClick={handleMyStoriesClick}>
-                내 여행기
+                내 스토리
               </button>
               <button className="tm-btn tm-btn--primary" onClick={handleWriteClick}>
                 글쓰기
@@ -316,7 +304,7 @@ selectedMembers: [],
                   onClick={() => hook.setSelectedType("ALL")}
                   className={hook.selectedType === "ALL" ? "active" : ""}
                 >
-                  전체
+                  ALL
                 </button>
 
                 <button
@@ -325,14 +313,14 @@ selectedMembers: [],
                   }}
                   className={hook.selectedType === "FREE" ? "active" : ""}
                 >
-                  자유 여행기
+                  FREE
                 </button>
 
                 <button
                   onClick={() => hook.setSelectedType("REVIEW")}
                   className={hook.selectedType === "REVIEW" ? "active" : ""}
                 >
-                  후기
+                  REVIEW
                 </button>
               </div>
 
@@ -344,7 +332,7 @@ selectedMembers: [],
                 <path d="M17 21l0 -18M17 21l-3 -3M17 21l3 -3"/>
               </svg>
 
-              <span className="ts-sort-label">정렬:</span>
+              <span className="ts-sort-label">SORT BY:</span>
 
               <div className="ts-sort-wrapper">
                 <button
@@ -379,7 +367,7 @@ selectedMembers: [],
               </div>
             </div>
 
-            <span className="ts-post-count">{sortedStories.length}개의 글</span>
+            <span className="ts-post-count">{sortedStories.length} posts found</span>
           </div>
 
           {/* 스토리 목록 */}
@@ -458,7 +446,6 @@ selectedMembers: [],
 
       {/* ================= WRITE ================= */}
       {hook.currentPage === 'write' && (
-        // key를 editingStory ID로 지정해 수정/신규 전환 시 컴포넌트 완전 초기화
         <WritePage
           key={hook.editingStory?.id || 'new'}
           type={hook.writeType}
@@ -522,6 +509,11 @@ selectedMembers: [],
         // 저장한 일정으로 새 여행 만들기
         onUseItinerary={(story) => {
           hook.setShowLikesModal(false);
+          // 비공개로 바뀐 여행기는 일정을 가져올 수 없음
+          if (story.isPublic === false) {
+            hook.showCustomAlert("비공개 여행기는 일정을 가져올 수 없어요.");
+            return;
+          }
           setSelectedItineraryStory(story);
           setShowTripModal(true);
         }}
@@ -554,8 +546,8 @@ selectedMembers: [],
 
        <ActionPromptModal
       open={showLoginModal}
-      title="로그인이 필요합니다"
-      headline="로그인 후 이용할 수 있어요"
+      title="LOGIN REQUIRED"
+      headline="MEMBERS ONLY"
       description="이 기능은 로그인 후 이용할 수 있습니다"
       cancelText="취소"
       confirmText="로그인"

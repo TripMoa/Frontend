@@ -29,7 +29,7 @@ export interface Story {
   isPublic: boolean;
   tripId?: number | null;
 
-  // 계획한 동선 스냅샷 - parseRoute()로 변환해서 사용
+  // 계획한 동선 스냅샷
   route?: string | null;
 
   // 경비 공개 여부
@@ -38,7 +38,7 @@ export interface Story {
   // 여행 인원 ("외 n명" 표시용)
   memberCount?: number | null;
 
-  // 수정·삭제 가능 여부 (작성자 또는 여행 멤버)
+  // 수정·삭제 가능 여부 
   canEdit?: boolean | null;
 
   expenses?: StoryExpenses;
@@ -213,6 +213,11 @@ export const getRoutePreview = (tripId: number) => {
 // 후기 작성 페이지 경비 미리보기
 export const getExpensePreview = (tripId: number) => {
   return api.get<StoryExpenses>(`/stories/expense-preview`, { params: { tripId } });
+};
+
+// 여행기 일정 따라하기 
+export const copyItinerary = (storyId: number, tripId: number) => {
+  return api.post<{ copied: number }>(`/stories/${storyId}/copy-itinerary`, null, { params: { tripId } });
 };
 
 // 특정 여행의 리뷰 작성 여부 확인
