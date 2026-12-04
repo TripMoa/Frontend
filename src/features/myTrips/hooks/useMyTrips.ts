@@ -73,12 +73,24 @@ export const useMyTrips = () => {
     setError(null);
 
     try {
+      if (nextFilter === "all") {
+        // 전체: 내가 만든 여행 + 초대받아 참여한 여행
+        const [mine, invited] = await Promise.all([getMyTrips(), getInvitedTrips()]);
+        const seen = new Set<number>();
+        setTrips(
+          [...mine.data, ...invited.data].filter((t) => {
+            if (seen.has(t.tripId)) return false;
+            seen.add(t.tripId);
+            return true;
+          }),
+        );
+        return;
+      }
+
       const response =
         nextFilter === "invited"
           ? await getInvitedTrips()
-          : nextFilter === "all"
-            ? await getMyTrips()
-            : await getMyTrips(FILTER_TO_VISIBILITY[nextFilter]);
+          : await getMyTrips(FILTER_TO_VISIBILITY[nextFilter]);
 
       setTrips(response.data);
     } catch (fetchError) {
