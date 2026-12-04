@@ -18,6 +18,7 @@ interface MyStoriesPageProps {
   setFollowedStories: (ids: number[] | ((prev: number[]) => number[])) => void;
   setShowLikesModal: (show: boolean) => void;
   setWriteType: (type: "FREE" | "REVIEW") => void;
+  savedCount: number;
 }
 
 
@@ -32,6 +33,8 @@ function MyStoriesPage({
   followedStories,
   setFollowedStories,
   setShowLikesModal,
+  setWriteType,
+  savedCount,
 }: MyStoriesPageProps) {
 
 
@@ -130,7 +133,7 @@ function MyStoriesPage({
                 <line x1="5" y1="12" x2="19" y2="12"/>
               </svg>
             </div>
-            <div className="mystories-stat-value">{followedStories.length}</div>
+            <div className="mystories-stat-value">{savedCount}</div>
             <div className="mystories-stat-label">저장한 일정</div>
           </div>
         </div>
