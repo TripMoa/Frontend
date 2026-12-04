@@ -1,73 +1,271 @@
-# React + TypeScript + Vite
+# TripMoa Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![TypeScript 5.9](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
+![Vite 7](https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white)
 
-Currently, two official plugins are available:
+TripMoa 프런트엔드는 여행을 만들고 친구를 초대해 일정을 짜고, 공동 지출을 정산하고, 여행기를 남길 수 있는 웹 앱입니다. 동행 모집과 채팅도 같은 화면에서 이용할 수 있습니다.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+[화면과 기능](#화면과-기능) · [사용자 흐름](#사용자-흐름) · [인증과 실시간 연동](#인증과-실시간-연동) · [기술 스택](#기술-스택) · [서비스 구조](#서비스-구조) · [로컬 실행](#로컬-실행) · [코드 구조](#코드-구조)
 
-## React Compiler
+## 기술 스택
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| 영역 | 기술 | 용도 |
+| --- | --- | --- |
+| 화면 | React 19, TypeScript 5.9 | 기능별 컴포넌트와 API 데이터 타입 정의 |
+| 개발·빌드 | Vite 7, ESLint | 개발 서버, 번들 생성, 코드 검사 |
+| 라우팅 | React Router | 화면 이동과 인증·접근 조건 적용 |
+| API·인증 | Axios, React Context | REST 요청, 토큰 갱신, 로그인 상태 공유 |
+| 실시간 | SockJS, STOMP | 채팅 수신과 여행 일정·장소 변경 알림 |
+| 지도 | 네이버 지도 JavaScript API | 장소와 여행 동선을 지도에 표시 |
+| UI | CSS 디자인 토큰, Lucide React, React Datepicker | 공통 스타일, 아이콘, 날짜 입력 |
+| 배포 | Docker, Nginx | 빌드 결과 서빙, SPA 경로 처리, REST 프록시 |
 
-## Expanding the ESLint configuration
+## 서비스 구조
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```mermaid
+flowchart LR
+    U["사용자"] --> F["React · TripMoa"]
+    F -->|"REST /api"| B["Spring Boot"]
+    F <-->|"SockJS · STOMP /ws"| B
+    F -->|"지도 렌더링"| N["네이버 지도"]
+    B -->|"일정 계산 · 영수증 처리 · 텍스트 분류"| A["FastAPI"]
+    classDef core fill:#0369a1,color:#fff,stroke:#075985
+    class F core
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+프런트엔드에서 일정 생성이나 영수증 분석을 요청하면 Spring Boot를 거쳐 AI 서버와 연동합니다. 서버 설정과 기능별 처리 방식은 [Backend README](../Backend/README.md)와 [AI README](../Ai/README.md)에 정리되어 있습니다.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 화면과 기능
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| 화면 | 경로 | 할 수 있는 일 |
+| --- | --- | --- |
+| 홈 | `/` | 서비스 시작 화면에서 여행·동행 모집·여행기 진입 |
+| 로그인·계정 | `/login`, `/oauth2/redirect`, `/setting` | 소셜 로그인, 프로필·계정 설정, 신고 관리 |
+| 내 여행·초대 | `/mytrips`, `/invite/:code` | 여행 생성, 내 여행과 초대받은 여행 확인, 초대 링크로 참여 |
+| 여행 워크스페이스 | `/workspace`, `/workspace/:tripId` | 구성원과 협업하며 일정, 장소, 지출, 공지와 바우처 관리 |
+| 동행 모집 | `/mate`, `/mate/:postId` | 모집글 탐색·등록, 신청 관리, 동행과 채팅 |
+| 여행기 | `/travelstory`, `/travelstory/detail/:id` | 여행기 목록·상세, 댓글과 반응, 일정 복사 |
+| 여행기 작성·관리 | `/travelstory/write`, `/travelstory/edit/:storyId`, `/travelstory/mystories` | 작성·수정·임시 저장, 내 여행기 조회 |
+| 안내 | `/notice`, `/faq` | 서비스 공지와 자주 묻는 질문 확인 |
+
+### 내 여행과 멤버 초대
+
+| 기능 | 화면에서 할 수 있는 일 |
+| --- | --- |
+| 내 여행 목록 | 내가 만든 여행과 초대받은 여행을 확인하고, 혼자 여행과 함께하는 여행을 구분해 찾아봅니다. |
+| 여행 관리 | 새 여행을 만들고 워크스페이스에서 여행 정보를 수정합니다. 목록에서 여행을 삭제하거나 참여 중인 여행에서 나갈 수 있습니다. |
+| 초대 링크 | 워크스페이스에서 초대 링크를 복사하고 관리합니다. 상대방은 링크의 초대 화면에서 여행 정보를 확인하고 참여합니다. |
+| 멤버 관리 | 여행 구성원을 확인하고 별명을 관리합니다. 소유자는 구성원 관리 화면에서 멤버를 내보낼 수 있습니다. |
+| 여행 후기 진입 | 내 여행 목록에서 해당 여행을 연결해 후기를 쓰는 화면으로 이동할 수 있습니다. |
+
+### 장소와 일정
+
+| 기능 | 화면에서 할 수 있는 일 |
+| --- | --- |
+| 장소 검색과 저장 | 네이버 지도와 검색으로 방문 후보를 찾고 저장합니다. 저장한 장소를 수정·삭제하거나 일정에 추가할 때 다시 선택할 수 있습니다. |
+| AI 일정 준비 | 날짜·이동 수단·여행 페이스·활동 시간·식사 시각을 선택합니다. 가야 할 장소와 고정 방문 시각, 날짜별 출발지와 숙소의 체크인·체크아웃도 지정할 수 있습니다. |
+| 생성 결과 확인 | 생성 전 방문 후보가 얼마나 포함될지 확인하고, 생성 후 일차별 일정과 시간표를 봅니다. 지원되는 상태에서는 AI로 다시 만든 일정을 이전 상태로 되돌릴 수 있습니다. |
+| 일차별 편집 | 일차를 선택해 방문 항목을 추가·삭제하고, 방문 순서나 일차를 바꿉니다. 장소 교체, 메모 편집, 머무는 시간과 고정 시각 변경도 지원합니다. |
+| 시각 자동 계산 | 일차별 자동 계산을 켜고 끌 수 있습니다. 자동 계산이 켜져 있으면 순서와 체류 시간 변경을 계산에 반영하고, 종료 시각 초과 여부를 보여줍니다. |
+| 동선 확인 | 전체 일정과 일차별 일정에서 장소를 지도에 표시하고, 이동 구간을 선택해 대중교통 상세 정보를 확인합니다. |
+| 공동 편집 | 다른 멤버가 일정이나 저장 장소를 바꾸면 실시간 변경 이벤트를 받아 화면을 갱신합니다. |
+
+### 지출, 공동 경비, 여행 자료
+
+| 기능 | 화면에서 할 수 있는 일 |
+| --- | --- |
+| 지출 내역 | 지출 목록과 요약을 확인하고 항목을 등록·수정·삭제합니다. 카테고리별 지출 통계도 볼 수 있습니다. |
+| 영수증 자동 입력 | 영수증을 업로드해 인식한 지출 정보와 추천 메모·카테고리를 받고, 확인하거나 수정한 뒤 등록합니다. |
+| 공동 경비 입금 | 구성원별 입금 현황과 내역을 확인하고 입금 내역을 등록합니다. 권한에 따라 제출된 내역을 확인하거나 반려할 수 있습니다. |
+| 정산 | 정산 방식을 설정하고 계산 결과를 미리 봅니다. 요약과 구성원별 상세 정산도 확인할 수 있습니다. |
+| 여행 공지 | 공지 그룹과 항목을 만들고 수정·삭제합니다. 중요한 공지는 고정하고, 태그를 이용해 공지를 정리할 수 있습니다. |
+| 바우처 | 예약 확인에 필요한 바우처를 등록하고 목록·상세를 봅니다. 등록된 항목과 첨부 자료를 수정하거나 삭제할 수 있습니다. |
+
+### 동행 모집과 채팅
+
+| 기능 | 화면에서 할 수 있는 일 |
+| --- | --- |
+| 모집글 탐색 | 필터와 페이지 이동으로 모집글을 찾아 상세 내용을 봅니다. 좋아요와 건너뛰기를 사용할 수 있습니다. |
+| 모집글 관리 | 여행지와 모집 내용을 작성해 모집글을 올리고, 본인이 작성한 모집글을 삭제할 수 있습니다. |
+| 동행 신청 | 모집글에 신청하고 보낸 신청과 받은 신청을 확인합니다. 모집자는 받은 신청을 승인하거나 거절할 수 있습니다. |
+| 채팅 | 채팅 버튼을 열어 채팅방 목록, 읽지 않은 메시지 상태, 이전 대화를 확인합니다. 새 메시지를 실시간으로 보내고 받으며, 읽음 처리와 채팅방 나가기도 지원합니다. |
+
+### 여행기와 댓글
+
+| 기능 | 화면에서 할 수 있는 일 |
+| --- | --- |
+| 탐색과 상세 | 여행기 목록에서 필터를 적용하고, 상세에서 사진·본문과 글에 연결된 여행 동선 및 지출 요약을 확인합니다. |
+| 작성과 편집 | 여행에 연결하는 후기와 자유 글을 작성하고 이미지를 첨부합니다. 임시 저장한 글을 불러오고, 내 여행기에서 작성한 글을 수정·삭제할 수 있습니다. |
+| 반응과 댓글 | 여행기에 좋아요를 표시하고, 댓글을 작성하거나 본인 댓글을 수정·삭제합니다. 관심 있는 여행 일정을 저장하고 저장한 목록을 다시 열 수 있습니다. |
+| 일정 복사 | 여행기에 공유된 일정을 내 여행에 복사해 계획에 활용합니다. |
+
+### 로그인, 계정, 신고
+
+| 기능 | 화면에서 할 수 있는 일 |
+| --- | --- |
+| 로그인과 계정 | Google·Kakao·Naver 소셜 로그인, 프로필 조회·수정, 성인 인증, 로그아웃과 회원 탈퇴를 이용합니다. |
+| 접근과 제재 안내 | 로그인 등이 필요한 경로에서 접근 조건을 확인합니다. 제재가 적용된 계정에는 상태와 문의 안내를 표시합니다. |
+| 신고 | 신고 창에서 대상과 사유를 확인해 제출하고, 계정 설정의 신고 관리 화면에서 신고 내역을 확인합니다. |
+| 서비스 안내 | 서비스 공지와 자주 묻는 질문을 볼 수 있습니다. |
+
+## 사용자 흐름
+
+[여행 초대](#여행-초대부터-일정-공유까지) · [일정 생성·편집](#여행-일정-생성과-편집) · [정산](#공동-경비와-정산) · [동행·채팅](#동행-모집과-신청-그리고-채팅) · [여행기](#여행기-작성과-일정-활용) · [여행 자료](#공지와-바우처-관리) · [계정·신고](#로그인과-계정-그리고-신고)
+
+### 여행 초대부터 일정 공유까지
+
+```mermaid
+flowchart LR
+    A["내 여행에서 여행 만들기"] --> B["초대 링크 공유"]
+    B --> C["멤버가 초대 화면에서 참여"]
+    C --> D["워크스페이스에서 방문 후보와 여행 조건 설정"]
+    D --> E["일정 생성 · 시간표 편집"]
+    E --> F["다른 멤버에게 일정 변경 알림"]
 ```
+
+### 여행 일정 생성과 편집
+
+```mermaid
+flowchart LR
+    A["지도·검색으로 장소 저장"] --> B["여행 조건과 고정 방문 설정"]
+    B --> C["방문 후보 배정 예상 확인"]
+    C --> D["AI 일정 생성"]
+    D --> E["일차별 지도·시간표 확인"]
+    E --> F["순서·체류 시간·메모 편집"]
+    F --> G{"시각 자동 계산 사용 중?"}
+    G -->|예| H["방문 시각 재계산"]
+    G -->|아니요| I["입력한 시각 유지"]
+    H --> J["다른 여행 멤버에게 변경 알림"]
+    I --> J
+```
+
+### 공동 경비와 정산
+
+```mermaid
+flowchart LR
+    A["워크스페이스 경비 열기"] --> B["지출 내역 등록·확인"]
+    A --> C["구성원별 입금 기록"]
+    C --> D["권한에 따라 입금 확인·반려"]
+    B --> E["정산 설정 및 미리보기"]
+    D --> E
+    E --> F["정산 요약·구성원별 상세 확인"]
+```
+
+### 동행 모집과 신청 그리고 채팅
+
+```mermaid
+flowchart LR
+    A["동행 모집 화면"] --> B["모집글 작성"]
+    A --> C["필터로 모집글 탐색"]
+    B --> D["모집글 상세"]
+    C --> D
+    D --> E["동행 신청"]
+    E --> F["신청자는 보낸 신청 확인"]
+    E --> G["모집자는 받은 신청 승인·거절"]
+    A --> H["채팅 버튼으로 채팅방 열기"]
+    H --> I["이전 메시지 확인 · 읽음 처리"]
+    I --> J["STOMP로 새 메시지 전송·수신"]
+```
+
+### 여행기 작성과 일정 활용
+
+```mermaid
+flowchart LR
+    A["여행기 작성"] --> B{"글 유형 선택"}
+    B -->|"여행 후기"| C["내 여행 연결 · 일정과 지출 미리보기"]
+    B -->|"자유 글"| D["본문과 이미지 편집"]
+    C --> D
+    D --> E["임시 저장 후 이어 쓰기"]
+    D --> F["여행기 게시"]
+    E --> D
+    F --> G["상세 보기 · 좋아요 · 댓글"]
+    G --> H["공유 일정 저장 또는 내 여행에 복사"]
+```
+
+### 공지와 바우처 관리
+
+```mermaid
+flowchart LR
+    A["여행 워크스페이스"] --> B["공지 열기"]
+    A --> C["바우처 열기"]
+    B --> D["공지 그룹 선택 또는 생성"]
+    D --> E["공지 작성 · 태그 정리 · 중요 공지 고정"]
+    C --> F["예약 정보와 첨부 자료 등록"]
+    F --> G["바우처 목록과 상세 확인"]
+```
+
+### 로그인과 계정 그리고 신고
+
+```mermaid
+flowchart LR
+    A["소셜 로그인 선택"] --> B["인증 후 콜백 화면으로 복귀"]
+    B --> C["로그인 상태 반영"]
+    C --> D["계정 설정 열기"]
+    D --> E["프로필 수정 · 성인 인증 · 계정 관리"]
+    C --> F["콘텐츠에서 신고 열기"]
+    F --> G["신고 사유 선택 후 제출"]
+    G --> H["설정의 신고 관리에서 내역 확인"]
+```
+
+## 인증과 실시간 연동
+
+### 로그인과 REST 요청
+
+[공통 Axios 클라이언트](src/api/api.ts)는 상대 경로 `/api`와 쿠키 전송 설정을 사용합니다. 액세스 토큰은 메모리에 보관해 요청의 `Authorization` 헤더로 보내고, 갱신 요청은 쿠키를 포함해 `POST /api/auth/refresh`로 보냅니다. 여러 요청이 동시에 401을 받으면 공통 갱신 작업을 공유합니다. 로그인 화면과 콜백, 로그인 상태 관리는 `features/user`에 있습니다.
+
+### 채팅과 여행 공동 편집
+
+| 작업 | 연결 또는 구독 주소 | 화면에서 처리하는 일 |
+| --- | --- | --- |
+| 연결 | `${VITE_API_BASE_URL}/ws` | SockJS로 연결하고 STOMP 헤더에 액세스 토큰 전달 |
+| 채팅 수신 | `/sub/chat/room/{roomId}` | 채팅방에서 새 메시지 수신 |
+| 채팅 발행 | `/pub/chat/message` | 채팅방 ID와 메시지 내용 전달 |
+| 여행 변경 수신 | `/sub/trip/{tripId}` | 일정 또는 저장 장소가 변경됐다는 알림 수신 |
+
+REST 요청에 탭별 `X-Client-Id`를 넣습니다. 서버가 그 값을 변경 이벤트의 `originId`로 돌려주면, 같은 탭에서 이미 반영한 변경을 구독 처리에서 걸러냅니다. 두 STOMP 훅은 연결이 끊기면 5초 간격으로 재연결을 시도합니다. 구현은 [채팅 훅](src/features/chat/hooks/useStompClient.ts)과 [여행 변경 구독 훅](src/features/workspace/hooks/useTripRealtime.ts)에서 확인할 수 있습니다.
+
+## 로컬 실행
+
+1. [Spring Boot 백엔드](../Backend/README.md#로컬-실행)를 먼저 실행합니다. 현재 Vite 프록시의 대상은 `http://localhost:8080`입니다.
+2. `Frontend` 폴더에서 `.env.local`을 준비합니다. 아래는 백엔드와 프런트엔드를 같은 PC에서 실행하는 예입니다.
+3. 프로젝트의 Docker 빌드 환경과 맞추려면 Node.js 20 계열을 사용하고, 같은 폴더에서 의존성을 설치한 뒤 개발 서버를 실행합니다.
+
+```dotenv
+VITE_API_BASE_URL=http://localhost:8080
+VITE_NAVER_MAP_CLIENT_ID=your_naver_map_client_id
+VITE_SUPPORT_EMAIL=support@example.com
+```
+
+| 환경 변수 | 용도 |
+| --- | --- |
+| `VITE_API_BASE_URL` | 로그인 시작과 STOMP 연결 등에 사용하는 백엔드 주소. 개발 중 일반 REST 요청은 Vite의 `/api` 프록시를 사용합니다. |
+| `VITE_NAVER_MAP_CLIENT_ID` | 지도 표시와 장소 추가 화면에서 사용하는 네이버 지도 클라이언트 ID |
+| `VITE_SUPPORT_EMAIL` | 계정 제재 및 문의 안내에 표시하는 연락처 |
+
+```bash
+npm ci
+npm run dev
+```
+
+Vite가 출력한 주소에서 화면을 엽니다. 기본 개발 주소는 [http://localhost:5173](http://localhost:5173)입니다. 로그인 후 다른 주소로 이동한다면 백엔드의 `oauth2.redirect-url`도 실제 프런트엔드 주소와 일치하도록 설정합니다. 기본 백엔드 리다이렉트 주소는 `http://localhost:3000`입니다.
+
+| 명령 | 동작 |
+| --- | --- |
+| `npm run dev` | Vite 개발 서버 시작 |
+| `npm run lint` | ESLint 검사 |
+| `npm run build` | TypeScript 검사 후 `dist/`에 번들 생성 |
+| `npm run preview` | 빌드 결과 미리보기 |
+
+Docker 배포 구성은 [Dockerfile](Dockerfile)에서 빌드하고 [Nginx 설정](nginx.conf)에서 정적 파일과 `/api` 프록시를 제공합니다. Vite 환경 변수는 빌드 시 반영됩니다.
+
+## 코드 구조
+
+| 경로 | 역할 |
+| --- | --- |
+| [src/App.tsx](src/App.tsx) | 페이지 라우팅, 레이아웃과 접근 제어 |
+| [src/features/](src/features/) | 홈, 사용자, 내 여행, 초대, 워크스페이스, 동행, 채팅, 신고, 여행기 |
+| [src/api/](src/api/) | 공통 HTTP 클라이언트와 도메인별 API 함수 |
+| [src/types/](src/types/) | 여행, 지출, 정산, OCR 등 데이터 타입 |
+| [src/shared/](src/shared/) | 공통 컴포넌트, 훅, 설정, 디자인 토큰 |
+| [docs/design/](docs/design/README.md) | 디자인 개편 배경과 화면별 기준 |
