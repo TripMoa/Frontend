@@ -242,7 +242,7 @@ selectedMembers: [],
       <div className="travel-story-app">
         <div className="ts-loading">
           <div className="ts-spinner" />
-          <div>LOADING...</div>
+          <div>불러오는 중...</div>
         </div>
       </div>
     );
@@ -259,7 +259,7 @@ selectedMembers: [],
   if (hook.error) {
     return (
       <div className="travel-story-app">
-        <div className="ts-error">ERROR</div>
+        <div className="ts-error">오류가 발생했어요.</div>
       </div>
     );
   }
@@ -274,14 +274,13 @@ selectedMembers: [],
           {/* 제목줄 */}
           <div className="tm-page-head ts-page-head">
             <div className="tm-page-head__text">
-              <span className="tm-tag tm-tag--dark ts-page-head__tag">VERIFIED DATA</span>
               <h1 className="ts-page-head__title">여행기</h1>
-              <p className="tm-page-head__desc">검증된 여행 사진 로그를 확인하십시오.</p>
+              <p className="tm-page-head__desc">검증된 여행 사진 기록을 확인해 보세요.</p>
             </div>
 
             <div className="tm-page-head__actions">
               <button className="tm-btn" onClick={handleMyStoriesClick}>
-                내 스토리
+                내 여행기
               </button>
               <button className="tm-btn tm-btn--primary" onClick={handleWriteClick}>
                 글쓰기
@@ -304,7 +303,7 @@ selectedMembers: [],
                   onClick={() => hook.setSelectedType("ALL")}
                   className={hook.selectedType === "ALL" ? "active" : ""}
                 >
-                  ALL
+                  전체
                 </button>
 
                 <button
@@ -313,14 +312,14 @@ selectedMembers: [],
                   }}
                   className={hook.selectedType === "FREE" ? "active" : ""}
                 >
-                  FREE
+                  자유 여행기
                 </button>
 
                 <button
                   onClick={() => hook.setSelectedType("REVIEW")}
                   className={hook.selectedType === "REVIEW" ? "active" : ""}
                 >
-                  REVIEW
+                  후기
                 </button>
               </div>
 
@@ -332,7 +331,7 @@ selectedMembers: [],
                 <path d="M17 21l0 -18M17 21l-3 -3M17 21l3 -3"/>
               </svg>
 
-              <span className="ts-sort-label">SORT BY:</span>
+              <span className="ts-sort-label">정렬:</span>
 
               <div className="ts-sort-wrapper">
                 <button
@@ -367,7 +366,7 @@ selectedMembers: [],
               </div>
             </div>
 
-            <span className="ts-post-count">{sortedStories.length} posts found</span>
+            <span className="ts-post-count">{sortedStories.length}개의 글</span>
           </div>
 
           {/* 스토리 목록 */}
