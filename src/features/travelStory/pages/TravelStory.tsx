@@ -175,7 +175,9 @@ selectedMembers: [],
 
   // 저장한 일정 모달에 표시할 스토리 목록
   const getLikedStoriesList = () => {
-    return hook.allStories.filter(story => hook.followedStories.includes(story.id));
+    return hook.allStories.filter(
+      (story) => hook.followedStories.includes(story.id) && story.isPublic !== false
+    );
   };
 
   const handleTripSubmit = async (e: React.FormEvent) => {
@@ -275,7 +277,7 @@ selectedMembers: [],
           <div className="tm-page-head ts-page-head">
             <div className="tm-page-head__text">
               <h1 className="ts-page-head__title">여행기</h1>
-              <p className="tm-page-head__desc">검증된 여행 사진 기록을 확인해 보세요.</p>
+              <p className="tm-page-head__desc">다른 여행에서 일정을 담고, 내 여행도 기록해보세요.</p>
             </div>
 
             <div className="tm-page-head__actions">
@@ -473,6 +475,7 @@ selectedMembers: [],
           setFollowedStories={hook.setFollowedStories}
           setShowLikesModal={hook.setShowLikesModal}
           setWriteType={hook.setWriteType}
+          savedCount={getLikedStoriesList().length}
         />
       )}
 
