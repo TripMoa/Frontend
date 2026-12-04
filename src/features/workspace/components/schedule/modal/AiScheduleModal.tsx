@@ -8,6 +8,8 @@ import { searchPlaces } from "../../../../../api/place.api";
 import type { PlaceSearchItem } from "../../../../../api/place.api";
 import { apiMessage } from "../../../hooks/apiError";
 import type { GenerationLock } from "../../../hooks/tripChange";
+import TmSelect from "../../../../../shared/components/TmSelect";
+import TmTimeInput from "../../../../../shared/components/TmTimeInput";
 import {
   CATEGORY_TO_BACKEND,
   CATEGORY_FROM_BACKEND,
@@ -342,7 +344,7 @@ const AiScheduleModal: React.FC<AiScheduleModalProps> = ({
 
   // 저장한 맛집 개수가 이 일정에서 실제로 배치될 수 있는 식사 슬롯(점심/저녁 × 일수)보다
   // 많으면 비침해성으로 안내만 함 — 생성은 그대로 가능하고, 초과분은 백엔드가 알아서 제외함.
-  const mealCapacityWarning = useMemo(() => {
+  const mealCapacityInfo = useMemo(() => {
     const mealSlotsPerDay = !settings.includeMeals
       ? 0
       : (settings.startTime <= settings.lunchTime && settings.lunchTime <= settings.endTime ? 1 : 0) +
@@ -353,7 +355,7 @@ const AiScheduleModal: React.FC<AiScheduleModalProps> = ({
     const savedMealCount = visitPlaces.filter((p) => p.category === "맛집").length;
     if (savedMealCount <= totalSlots) return null;
 
-    return `저장한 맛집이 ${savedMealCount}개인데, 이 일정에서는 최대 ${totalSlots}번만 식사로 들어갈 수 있어요(하루 ${mealSlotsPerDay}번 × ${nDays}일). 나머지는 자동으로 제외될 수 있어요.`;
+    return { savedMealCount, totalSlots, mealSlotsPerDay };
   }, [settings.includeMeals, settings.lunchTime, settings.dinnerTime, settings.startTime, settings.endTime, nDays, visitPlaces]);
 
   // ─── 로딩 애니메이션 ─────────────────────────────────────
@@ -477,7 +479,7 @@ const AiScheduleModal: React.FC<AiScheduleModalProps> = ({
   };
 
   // ─── 생성 전 예상 ────────────────────────────────────────
-  // 입력이 바뀌면(0.5초 디바운스) AI 서버에 "지금 설정으로 몇 곳이 들어갈지"를 물어본다.
+  // 입력이 바뀌면(0.5초 디바운스) AI 서버에 "지금 설정으로 장소가 몇 개 들어갈지"를 물어본다.
   // 계산은 엔진이 하므로(프론트에 규칙을 복제하지 않음) 엔진 규칙이 바뀌어도 안내가 어긋나지 않는다.
   // 결과에 요청 키를 같이 저장해서, 입력이 바뀐 직후의 옛 결과는 화면에 쓰지 않는다.
   const requestKey = JSON.stringify(buildRequestBody());
@@ -845,8 +847,8 @@ const AiScheduleModal: React.FC<AiScheduleModalProps> = ({
         {/* ── 바디 ── */}
         <div className="tm-modal__body ws-ai__body">
           <p className="tm-hint ws-ai__count">
-            저장된 장소 {savedPlaces.length}곳 · 방문 대상 {visitPlaces.length}곳 · {startDate} ~ {endDate} ({nDays}일)
-            {missingCoords > 0 && ` · 좌표 없는 장소 ${missingCoords}곳 제외`}
+            저장된 장소 {savedPlaces.length}개 · 방문 대상 장소 {visitPlaces.length}개 · {startDate} ~ {endDate} ({nDays}일)
+            {missingCoords > 0 && ` · 좌표 없는 장소 ${missingCoords}개 제외`}
           </p>
 
           {/* 이미 만든 일정이 있으면 바뀐다는 안내 (시안의 경고 줄) */}
@@ -880,22 +882,20 @@ const AiScheduleModal: React.FC<AiScheduleModalProps> = ({
           <div className="ws-when ws-when--2">
             <div className="ws-when__cell">
               <label className="ws-when__l" htmlFor="ws-ai-start">시작 시간</label>
-              <input
+              <TmTimeInput
                 id="ws-ai-start"
-                type="time"
                 className={`tm-input ws-when__in${badTime ? " tm-input--error" : ""}`}
                 value={settings.startTime}
-                onChange={(e) => updateSetting("startTime", e.target.value)}
+                onChange={(v) => updateSetting("startTime", v)}
               />
             </div>
             <div className="ws-when__cell">
               <label className="ws-when__l" htmlFor="ws-ai-end">종료 시간</label>
-              <input
+              <TmTimeInput
                 id="ws-ai-end"
-                type="time"
                 className={`tm-input ws-when__in${badTime ? " tm-input--error" : ""}`}
                 value={settings.endTime}
-                onChange={(e) => updateSetting("endTime", e.target.value)}
+                onChange={(v) => updateSetting("endTime", v)}
               />
             </div>
           </div>
@@ -950,11 +950,31 @@ const AiScheduleModal: React.FC<AiScheduleModalProps> = ({
           </div>
           <p className="ws-aidesc">
             {settings.priority === "efficiency"
-              ? "많은 곳을 방문해요"
+              ? "머무는 시간을 짧게 잡아 촘촘하게 돌아요 · 카페 장소는 하루 1개까지"
               : settings.priority === "balanced"
-              ? "적당한 페이스로 돌아요"
-              : "느긋하게 즐겨요"}
+              ? "머무는 시간을 보통으로 잡아요 · 카페 장소는 하루 2개까지"
+              : "머무는 시간을 길게 잡고 하루를 덜 채워요 · 카페 장소는 하루 2개까지"}
           </p>
+
+          {/* 생성 전 예상 + 식사 안내 — 일부가 빠질 것 같으면 스타일 설명 바로 아래에 한 번만 알린다 */}
+          {((estimate && estimate.excluded > 0) || mealCapacityInfo) && (
+            <div className="tm-notice tm-notice--warn tm-mb-3" role="status">
+              {estimate && estimate.excluded > 0 && (
+                <>
+                  <b>장소 {estimate.totalPlaces}개 중 약 {estimate.included}개가 일정에 들어가요.</b>{" "}
+                  설정한 시간 기준으로 하루 최대 장소 {estimate.maxPerDay}개 × {estimate.nDays}일이라 나머지 {estimate.excluded}개는 빠질 수 있어요.{" "}
+                </>
+              )}
+              {mealCapacityInfo
+                ? `저장한 맛집 ${mealCapacityInfo.savedMealCount}개 중 식사로는 하루 ${mealCapacityInfo.mealSlotsPerDay}번 × ${nDays}일, 최대 ${mealCapacityInfo.totalSlots}개만 들어가요. `
+                : (estimate?.excludedByReason?.meal_slot_limit ?? 0) > 0 && "맛집 장소는 하루 점심·저녁 2개까지만 넣어요. "}
+              {(estimate?.excludedByReason?.cafe_limit ?? 0) > 0 &&
+                `카페 장소는 하루 ${settings.priority === "efficiency" ? 1 : 2}개까지만 넣어요. `}
+              {estimate && estimate.excluded > 0
+                ? "여행 기간이나 이용 시간을 늘리면 더 많이 들어가요. (예상이라 실제와 조금 다를 수 있어요)"
+                : "나머지는 자동으로 제외될 수 있어요."}
+            </div>
+          )}
 
           {/* ── 자세한 설정 (식사 · 숙소 · 출발지 · 장소 고정) ── */}
           <button
@@ -968,7 +988,7 @@ const AiScheduleModal: React.FC<AiScheduleModalProps> = ({
             <span className="tm-hint tm-ellipsis">
               {advOpen
                 ? "접기 ▴"
-                : `${settings.includeMeals ? "식사 포함" : "식사 없음"} · 숙소 ${settings.hotels.length}곳 · 출발지 ${settings.departurePoints.length}곳 ▾`}
+                : `${settings.includeMeals ? "식사 포함" : "식사 없음"} · 숙소 ${settings.hotels.length}개 · 출발지 ${settings.departurePoints.length}개 ▾`}
             </span>
           </button>
 
@@ -992,21 +1012,17 @@ const AiScheduleModal: React.FC<AiScheduleModalProps> = ({
                   ].map(({ key, label, options }) => (
                     <label key={key} className="ws-ai__meal">
                       {label}
-                      <select
-                        className="tm-select"
+                      <TmSelect
+                        ariaLabel={label}
                         value={settings[key]}
-                        onChange={(e) => updateSetting(key, e.target.value)}
-                      >
-                        {options.map((t) => (
-                          <option key={t} value={t}>{t}</option>
-                        ))}
-                      </select>
+                        onChange={(v) => updateSetting(key, v)}
+                        options={options.map((t) => ({ value: t, label: t }))}
+                      />
                     </label>
                   ))}
                   <span className="tm-hint">이 시각 전후로 맛집이 배치돼요 (30분 전 ~ 1시간 30분 후)</span>
                 </div>
               )}
-              {mealCapacityWarning && <div className="tm-notice tm-notice--warn tm-mt-2">{mealCapacityWarning}</div>}
             </section>
 
               {/* ── 숙소 설정 ── */}
@@ -1058,35 +1074,29 @@ const AiScheduleModal: React.FC<AiScheduleModalProps> = ({
                             <div className="ws-ai__itemopts">
                               <label>
                                 체크인
-                                <select
-                                  className="tm-select"
-                                  value={row.checkInDay}
-                                  onChange={(e) => {
-                                    const newIn = Number(e.target.value);
+                                <TmSelect
+                                  ariaLabel="체크인 일차"
+                                  value={String(row.checkInDay)}
+                                  onChange={(v) => {
+                                    const newIn = Number(v);
                                     patchHotel(place.name, {
                                       checkInDay: newIn,
                                       checkOutDay: row.checkOutDay <= newIn ? newIn + 1 : row.checkOutDay,
                                     });
                                   }}
-                                >
-                                  {Array.from({ length: nDays - 1 }, (_, d) => (
-                                    <option key={d + 1} value={d + 1}>DAY {d + 1}</option>
-                                  ))}
-                                </select>
+                                  options={Array.from({ length: nDays - 1 }, (_, d) => ({ value: String(d + 1), label: `DAY ${d + 1}` }))}
+                                />
                               </label>
                               <label>
                                 체크아웃
-                                <select
-                                  className="tm-select"
-                                  value={row.checkOutDay}
-                                  onChange={(e) => patchHotel(place.name, { checkOutDay: Number(e.target.value) })}
-                                >
-                                  {Array.from({ length: nDays }, (_, d) => d + 1)
+                                <TmSelect
+                                  ariaLabel="체크아웃 일차"
+                                  value={String(row.checkOutDay)}
+                                  onChange={(v) => patchHotel(place.name, { checkOutDay: Number(v) })}
+                                  options={Array.from({ length: nDays }, (_, d) => d + 1)
                                     .filter((day) => day > row.checkInDay)
-                                    .map((day) => (
-                                      <option key={day} value={day}>DAY {day}</option>
-                                    ))}
-                                </select>
+                                    .map((day) => ({ value: String(day), label: `DAY ${day}` }))}
+                                />
                               </label>
                               <b>{row.checkOutDay - row.checkInDay}박</b>
                               {overlap && <span className="ws-ai__err ws-ai__full">다른 숙소와 숙박 기간이 겹쳐요</span>}
@@ -1112,7 +1122,7 @@ const AiScheduleModal: React.FC<AiScheduleModalProps> = ({
                     1일차 출발지는 도착 지점으로, 2일차 이후 출발지는 그날의 시작 지점으로 일정에 들어가요. ‘마지막 날 복귀 기준’은 하나만 고를 수 있고, 아무것도 고르지 않으면 1일차 출발지로 돌아가요. 체크한 교통 장소만 일정에 들어가요.
                   </InfoToggle>
                 </h3>
-                <p className="tm-hint ws-ai__note">공항, 기차역 등 출발·도착 기준점을 체크하세요. 체크한 곳만 일정에 들어가요.</p>
+                <p className="tm-hint ws-ai__note">공항, 기차역 등 출발·도착 기준점을 체크하세요. 체크한 장소만 일정에 들어가요.</p>
 
                 {(transitPlaces.length === 0 || showDeptSearch) && (
                   <InlineSearch
@@ -1152,15 +1162,12 @@ const AiScheduleModal: React.FC<AiScheduleModalProps> = ({
                         <div className="ws-ai__itemopts">
                           <label>
                             적용 일차
-                            <select
-                              className="tm-select"
-                              value={row.day}
-                              onChange={(e) => patchDeparture(place.name, { day: Number(e.target.value) })}
-                            >
-                              {Array.from({ length: nDays }, (_, d) => (
-                                <option key={d + 1} value={d + 1}>DAY {d + 1}</option>
-                              ))}
-                            </select>
+                            <TmSelect
+                              ariaLabel="적용 일차"
+                              value={String(row.day)}
+                              onChange={(v) => patchDeparture(place.name, { day: Number(v) })}
+                              options={Array.from({ length: nDays }, (_, d) => ({ value: String(d + 1), label: `DAY ${d + 1}` }))}
+                            />
                           </label>
                           <label className="tm-check">
                             <input
@@ -1199,28 +1206,25 @@ const AiScheduleModal: React.FC<AiScheduleModalProps> = ({
                     <div key={i} className={`ws-ai__item${outside ? " is-bad" : ""}`}>
                       <div className="ws-ai__itemopts ws-ai__pin">
                         <b className="tm-grow tm-ellipsis">{place.name}</b>
-                        <select
-                          className="tm-select"
-                          aria-label={`${place.name} 방문 일차`}
-                          value={pin.day}
-                          onChange={(e) => {
+                        <TmSelect
+                          ariaLabel={`${place.name} 방문 일차`}
+                          value={String(pin.day)}
+                          onChange={(v) => {
                             const next = [...settings.pinnedPlaces];
-                            next[i] = { ...next[i], day: Number(e.target.value) };
+                            next[i] = { ...next[i], day: Number(v) };
                             updateSetting("pinnedPlaces", next);
                           }}
-                        >
-                          {Array.from({ length: nDays }, (_, d) => (
-                            <option key={d + 1} value={d + 1}>DAY {d + 1}</option>
-                          ))}
-                        </select>
-                        <input
-                          type="time"
+                          options={Array.from({ length: nDays }, (_, d) => ({ value: String(d + 1), label: `DAY ${d + 1}` }))}
+                        />
+                        <TmTimeInput
                           className={`tm-input ws-ai__time${outside ? " tm-input--error" : ""}`}
-                          aria-label={`${place.name} 방문 시각 (선택)`}
+                          ariaLabel={`${place.name} 방문 시각 (선택)`}
+                          allowEmpty
+                          placeholder="시각"
                           value={pin.time}
-                          onChange={(e) => {
+                          onChange={(v) => {
                             const next = [...settings.pinnedPlaces];
-                            next[i] = { ...next[i], time: e.target.value };
+                            next[i] = { ...next[i], time: v };
                             updateSetting("pinnedPlaces", next);
                           }}
                         />
@@ -1242,12 +1246,12 @@ const AiScheduleModal: React.FC<AiScheduleModalProps> = ({
                     </div>
                   );
                 })}
-                <select
-                  className="tm-select ws-ai__addpin"
-                  aria-label="고정할 장소 고르기"
+                <TmSelect
+                  className="ws-ai__addpin"
+                  ariaLabel="고정할 장소 고르기"
                   value=""
-                  onChange={(e) => {
-                    const id = e.target.value;
+                  placeholder="+ 고정할 장소 고르기"
+                  onChange={(id) => {
                     if (!id) return;
                     if (settings.pinnedPlaces.some((p) => p.placeId === id)) {
                       setErrorMsg("이미 고정된 장소입니다.");
@@ -1255,32 +1259,12 @@ const AiScheduleModal: React.FC<AiScheduleModalProps> = ({
                     }
                     updateSetting("pinnedPlaces", [...settings.pinnedPlaces, { placeId: id, day: 1, time: "" }]);
                   }}
-                >
-                  <option value="">+ 고정할 장소 고르기</option>
-                  {visitPlaces.map((place) => (
-                    <option key={place.id} value={place.id}>
-                      {place.name} ({place.category})
-                    </option>
-                  ))}
-                </select>
+                  options={visitPlaces.map((place) => ({ value: String(place.id), label: `${place.name} (${place.category})` }))}
+                />
               </section>
             </div>
           )}
         </div>
-
-        {/* 생성 전 예상 — 일부가 빠질 것 같으면 미리 알려서 생성 뒤에 놀라지 않게 */}
-        {estimate && estimate.excluded > 0 && (
-          <div className="tm-notice tm-notice--warn ws-ai__banner" role="status">
-            <b>{estimate.totalPlaces}곳 중 약 {estimate.included}곳이 일정에 들어가요</b>
-            <p>
-              설정한 시간 기준으로 하루 최대 {estimate.maxPerDay}곳 × {estimate.nDays}일이라 나머지 {estimate.excluded}곳은 빠질 수 있어요.{" "}
-              {settings.priority !== "efficiency"
-                ? "여행 기간이나 이용 시간을 늘리거나, 일정 스타일을 ‘효율적’으로 바꾸면 더 많이 들어가요."
-                : "여행 기간이나 이용 시간을 늘리면 더 많이 들어가요."}{" "}
-              (예상이라 실제와 조금 다를 수 있어요)
-            </p>
-          </div>
-        )}
 
         {/* 생성 버튼이 잠긴 이유 — 중간 섹션은 스크롤하면 안 보여서 푸터 바로 위에 배너로 고정 노출 */}
         {!isLoading && !canGenerate && (

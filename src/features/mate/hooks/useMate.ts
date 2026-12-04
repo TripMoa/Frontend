@@ -8,8 +8,7 @@ import {
 import { getAccessToken } from "../../../api/api";
 import { useAuth } from "../../user/pages/AuthContext";
 import { showAlert } from "../../../shared/dialog/dialog";
-
-const API_BASE_URL = "http://localhost:8080/api";
+import { API_BASE_URL } from "../../../shared/config/env";
 
 export function useMate() {
   const [posts, setPosts] = useState<Post[]>([]);
@@ -20,7 +19,7 @@ export function useMate() {
   const [passedPosts, setPassedPosts] = useState<Post[]>([]);
   const [expiredPosts, setExpiredPosts] = useState<Post[]>([]);
   const { isAuthenticated } = useAuth();
-
+  
   const fetchPosts = useCallback(async () => {
     const token = getAccessToken();
     setLoading(true);
@@ -33,7 +32,7 @@ export function useMate() {
         headers["Authorization"] = `Bearer ${token}`;
       }
 
-      const response = await fetch(`${API_BASE_URL}/mate/`, {
+      const response = await fetch(`${API_BASE_URL}/api/mate/`, {
         method: "GET",
         headers,
       });
@@ -88,7 +87,7 @@ export function useMate() {
         content: formData.content,
       };
 
-      const response = await fetch(`${API_BASE_URL}/mate/`, {
+      const response = await fetch(`${API_BASE_URL}/api/mate/`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -126,7 +125,7 @@ export function useMate() {
         headers["Authorization"] = `Bearer ${token}`;
       }
 
-      const response = await fetch(`${API_BASE_URL}/mate/${postId}`, {
+      const response = await fetch(`${API_BASE_URL}/api/mate/${postId}`, {
         method: "GET",
         headers,
       });
@@ -151,7 +150,7 @@ export function useMate() {
     setError(null);
 
     try {
-      const response = await fetch(`${API_BASE_URL}/mate/${postId}`, {
+      const response = await fetch(`${API_BASE_URL}/api/mate/${postId}`, {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",
@@ -176,7 +175,7 @@ export function useMate() {
   const toggleLike = useCallback(async (postId: number): Promise<LikeResponse | null> => {
     const token = getAccessToken();
     try {
-      const response = await fetch(`${API_BASE_URL}/mate/${postId}/like`, {
+      const response = await fetch(`${API_BASE_URL}/api/mate/${postId}/like`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -213,7 +212,7 @@ export function useMate() {
   // 1. 받은 신청 목록 불러오기
   const fetchReceivedApplications = useCallback(async () => {
     try {
-      const response = await fetch(`${API_BASE_URL}/mate/applications/received`, {
+      const response = await fetch(`${API_BASE_URL}/api/mate/applications/received`, {
         headers: { "Authorization": `Bearer ${token}` }
       });
       if (!response.ok) throw new Error("데이터 로딩 실패");
@@ -233,7 +232,7 @@ export function useMate() {
     applicantId?: number,
   ) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/mate/applications/${applyId}/${type}`, {
+      const response = await fetch(`${API_BASE_URL}/api/mate/applications/${applyId}/${type}`, {
         method: "PUT",
         headers: { "Authorization": `Bearer ${token}` }
       });
@@ -256,7 +255,7 @@ export function useMate() {
   // 3. 보낸 신청서 조회하기
   const fetchSentApplications = useCallback(async () => {
     try {
-      const response = await fetch(`${API_BASE_URL}/mate/applications/sent`, {
+      const response = await fetch(`${API_BASE_URL}/api/mate/applications/sent`, {
         headers: { "Authorization": `Bearer ${token}`}
       });
       if(!response.ok) throw new Error("데이터 로딩 실패");
@@ -270,7 +269,7 @@ export function useMate() {
   const deleteSentApplication = useCallback(async (applyId: string): Promise<boolean> => {
 
     try {
-      const response = await fetch(`${API_BASE_URL}/mate/applications/${applyId}/sent`, {
+      const response = await fetch(`${API_BASE_URL}/api/mate/applications/${applyId}/sent`, {
         method: "DELETE",
         headers: { "Authorization": `Bearer ${token}`}
       });
@@ -290,7 +289,7 @@ export function useMate() {
   const deleteReceivedApplication = useCallback(async (applyId: string): Promise<boolean> => {
 
     try {
-      const response = await fetch(`${API_BASE_URL}/mate/applications/${applyId}/received`, {
+      const response = await fetch(`${API_BASE_URL}/api/mate/applications/${applyId}/received`, {
         method: "DELETE",
         headers: { "Authorization": `Bearer ${token}`}
       });
@@ -311,7 +310,7 @@ export function useMate() {
     if (target) setPassedPosts(prev => [target, ...prev.filter(p => p.id !== postId)]);
 
     try {
-      const response = await fetch(`${API_BASE_URL}/mate/posts/${postId}/pass`, {
+      const response = await fetch(`${API_BASE_URL}/api/mate/posts/${postId}/pass`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -330,7 +329,7 @@ export function useMate() {
     setPassedPosts(prev => prev.filter(p => p.id !== postId));
 
     try {
-      const response = await fetch(`${API_BASE_URL}/mate/posts/${postId}/pass`, {
+      const response = await fetch(`${API_BASE_URL}/api/mate/posts/${postId}/pass`, {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",
@@ -347,7 +346,7 @@ export function useMate() {
   const fetchPassedPosts = useCallback(async () => {
     try {
       if(!isAuthenticated) return;
-      const response = await fetch(`${API_BASE_URL}/mate/posts/passed`, {
+      const response = await fetch(`${API_BASE_URL}/api/mate/posts/passed`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -371,7 +370,7 @@ export function useMate() {
         headers["Authorization"] = `Bearer ${token}`;
       }
 
-      const response = await fetch(`${API_BASE_URL}/mate/posts/expired`, {
+      const response = await fetch(`${API_BASE_URL}/api/mate/posts/expired`, {
         method: "GET",
         headers,
       });

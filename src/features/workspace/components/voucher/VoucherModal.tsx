@@ -9,7 +9,8 @@ import type {
   VoucherResponse,
   VoucherType,
 } from "../../../../types/voucher.types";
-import type { ScheduleItemOption } from "../../../../types/scheduleItemOption.types";
+import type { ScheduleItemOption } from "../../../../types/scheduleItemOption.types";
+import TmSelect from "../../../../shared/components/TmSelect";
 
 interface Props {
   onClose: () => void;
@@ -112,17 +113,17 @@ const VoucherModal: React.FC<Props> = ({
           <div className="tm-modal__body">
             <div className="ws-fld">
               <label className="ws-when__l" htmlFor="ws-v-k">종류 {star}</label>
-              <select
+              <TmSelect
                 id="ws-v-k"
-                className="tm-select"
                 value={type}
-                onChange={(e) => setType(e.target.value as VoucherType)}
-              >
-                <option value="AIR">항공권</option>
-                <option value="HTL">숙소</option>
-                <option value="TKT">티켓</option>
-                <option value="ETC">기타</option>
-              </select>
+                onChange={(v) => setType(v as VoucherType)}
+                options={[
+                  { value: "AIR", label: "항공권" },
+                  { value: "HTL", label: "숙소" },
+                  { value: "TKT", label: "티켓" },
+                  { value: "ETC", label: "기타" },
+                ]}
+              />
             </div>
 
             <div className="ws-when ws-when--2 ws-expm__row">
@@ -156,23 +157,22 @@ const VoucherModal: React.FC<Props> = ({
             {scheduleItemOptions.length > 0 && (
               <div className="ws-fld">
                 <label className="ws-when__l" htmlFor="ws-v-l">연결할 일정</label>
-                <select
+                <TmSelect
                   id="ws-v-l"
-                  className="tm-select"
-                  value={scheduleItemId ?? ""}
-                  onChange={(e) => setScheduleItemId(e.target.value ? Number(e.target.value) : null)}
-                >
-                  <option value="">연결 안 함</option>
-                  {Object.entries(groupedByDay).map(([day, items]) => (
-                    <optgroup key={day} label={day}>
-                      {items.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.time} · {item.title}
-                        </option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
+                  value={scheduleItemId != null ? String(scheduleItemId) : ""}
+                  onChange={(v) => setScheduleItemId(v ? Number(v) : null)}
+                  groups={[
+                    { options: [{ value: "", label: "연결 안 함" }] },
+                    ...Object.entries(groupedByDay).map(([day, items]) => ({
+                      label: day,
+                      options: items.map((item) => ({
+                        value: String(item.id),
+                        label: `${item.time} · ${item.title}`,
+                        display: `${day} · ${item.time} · ${item.title}`,
+                      })),
+                    })),
+                  ]}
+                />
               </div>
             )}
 

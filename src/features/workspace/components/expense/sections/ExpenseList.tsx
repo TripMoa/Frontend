@@ -10,6 +10,7 @@ import type {
 } from "../../../hooks/expense.ui.types";
 import { PERSONAL_REFERENCE_KEY } from "../../../hooks/expense.ui.types";
 import type { ScheduleItemOption } from "../../../../../types/scheduleItemOption.types";
+import TmSelect from "../../../../../shared/components/TmSelect";
 
 interface MemberLike {
   nickname: ExpenseMember;
@@ -94,43 +95,28 @@ const ExpenseList: React.FC<ExpenseListProps> = ({
           </div>
         )}
 
-        <select
-          className="tm-select"
-          aria-label="날짜"
+        <TmSelect
+          ariaLabel="날짜"
           value={dateValue}
-          onChange={(e) => setFilter(e.target.value ? `DATE:${e.target.value}` : "ALL")}
-        >
-          <option value="">전체 날짜</option>
-          {allDates.map((d) => (
-            <option key={d} value={d}>{d.substring(5).replace("-", ".")}</option>
-          ))}
-        </select>
+          onChange={(v) => setFilter(v ? `DATE:${v}` : "ALL")}
+          options={[{ value: "", label: "전체 날짜" }, ...allDates.map((d) => ({ value: d, label: d.substring(5).replace("-", ".") }))]}
+        />
 
         {!isPool && (
-          <select
-            className="tm-select"
-            aria-label="결제자"
+          <TmSelect
+            ariaLabel="결제자"
             value={activePayer === "ALL" ? "" : activePayer}
-            onChange={(e) => setActivePayer(e.target.value || "ALL")}
-          >
-            <option value="">결제자 전체</option>
-            {members.map((m) => (
-              <option key={m.nickname} value={m.nickname}>{m.nickname}</option>
-            ))}
-          </select>
+            onChange={(v) => setActivePayer(v || "ALL")}
+            options={[{ value: "", label: "결제자 전체" }, ...members.map((m) => ({ value: m.nickname, label: m.nickname }))]}
+          />
         )}
 
-        <select
-          className="tm-select"
-          aria-label="카테고리"
+        <TmSelect
+          ariaLabel="카테고리"
           value={catValue}
-          onChange={(e) => setActiveCat(e.target.value || "ALL")}
-        >
-          <option value="">카테고리 전체</option>
-          {Object.keys(CAT_LABEL).map((k) => (
-            <option key={k} value={k}>{CAT_LABEL[k]}</option>
-          ))}
-        </select>
+          onChange={(v) => setActiveCat(v || "ALL")}
+          options={[{ value: "", label: "카테고리 전체" }, ...Object.keys(CAT_LABEL).map((k) => ({ value: k, label: CAT_LABEL[k] }))]}
+        />
 
         {anyFilter && (
           <button type="button" className="tm-btn tm-btn--link tm-btn--sm ws-ulink" onClick={clearAllFilters}>
@@ -145,7 +131,16 @@ const ExpenseList: React.FC<ExpenseListProps> = ({
 
       <div>
         {detailsFiltered.length === 0 ? (
-          <div className="tm-empty">조건에 맞는 지출이 없어요.</div>
+          <div className="tm-empty ws-day__empty">
+            {anyFilter ? (
+              "조건에 맞는 지출이 없어요."
+            ) : (
+              <>
+                <span className="tm-empty__title">아직 기록된 지출이 없어요</span>
+                <span className="tm-hint">오른쪽 위 '+ 지출 추가'로 쓴 돈을 기록하고, 일정을 연결하면 내용이 자동으로 채워져요</span>
+              </>
+            )}
+          </div>
         ) : (
           visibleDetails.map((item) => {
             const link = item.scheduleItemId != null ? scheduleItemLabelById.get(item.scheduleItemId) : undefined;

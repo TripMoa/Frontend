@@ -266,8 +266,7 @@
 }
 
 /* 기간·출발일은 여행 일정에서만 바꿀 수 있음 */
-.write-form-grid .custom-select-trigger,
-.write-form-grid .custom-date-trigger {
+.write-form-grid .tm-sel__btn {
   padding-left: 8px;
   background: var(--tm-soft);
   border-bottom-color: var(--tm-line);
@@ -504,98 +503,6 @@
   border: var(--tm-bd-thin) !important;
   border-color: var(--tm-paper) !important;
   border-radius: 0 !important;
-}
-
-/* 출발일 달력 */
-.custom-date-trigger {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.custom-calendar {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  z-index: var(--tm-z-dropdown);
-  min-width: 280px;
-  background: var(--tm-paper);
-  color: var(--tm-ink);
-  border: var(--tm-bd);
-  box-shadow: var(--tm-shadow-float);
-}
-
-.custom-calendar-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 12px;
-  border-bottom: var(--tm-bd);
-  background: var(--tm-yellow);
-  color: var(--tm-ink);
-  font: 900 var(--tm-fs-md)/1 var(--tm-font);
-  letter-spacing: .02em;
-}
-
-.custom-calendar-header button {
-  padding: 0 8px;
-  border: none;
-  background: none;
-  color: var(--tm-ink);
-  font: 900 20px/1 var(--tm-font);
-  cursor: pointer;
-}
-
-.custom-calendar-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  grid-auto-rows: 34px;
-  gap: 2px;
-  padding: 8px 10px 10px;
-}
-
-.custom-calendar-weekday {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  color: var(--tm-ink);
-  font: 800 var(--tm-fs-xs)/1 var(--tm-font);
-  cursor: default;
-}
-
-.custom-calendar-day {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  color: var(--tm-ink);
-  font: 700 var(--tm-fs-sm)/1 var(--tm-font);
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-}
-
-.custom-calendar-day:hover {
-  background: var(--tm-yellow);
-}
-
-.custom-calendar-day.today {
-  border: 0;
-  box-shadow: inset 0 0 0 2px var(--tm-red);
-}
-
-.custom-calendar-day.selected {
-  border: 0;
-  background: var(--tm-ink);
-  color: var(--tm-paper);
-  font-weight: 800;
 }
 
 .write-expenses-section .detail-route,

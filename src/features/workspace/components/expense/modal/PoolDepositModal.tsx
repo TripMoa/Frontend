@@ -7,7 +7,8 @@ import WsConfirm from "../../layout/WsConfirm";
 import type { UseExpensesStore } from "../../../hooks/useExpenses";
 import type { ExpenseMember } from "../../../hooks/expense.ui.types";
 import { useTripContext } from "../../../hooks/useTripContext";
-import { apiMessage } from "../../../hooks/apiError";
+import { apiMessage } from "../../../hooks/apiError";
+import TmDateInput from "../../../../../shared/components/TmDateInput";
 
 type Props = {
   open: boolean;
@@ -70,7 +71,7 @@ const PoolDepositModal: React.FC<Props> = ({ open, member, targetPerMember, stor
   const [submitted, setSubmitted] = useState(false);
   const amountError = submitted && (!amount || parseWonInput(amount) <= 0);
   const amountRef = useRef<HTMLInputElement | null>(null);
-  const dateRef = useRef<HTMLInputElement | null>(null);
+  const dateRef = useRef<{ focus: () => void } | null>(null);
   const memoRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -154,7 +155,7 @@ const PoolDepositModal: React.FC<Props> = ({ open, member, targetPerMember, stor
   };
 
   const onEnterNext =
-    (next?: React.RefObject<HTMLInputElement | null>, submitIfLast?: boolean): React.KeyboardEventHandler<HTMLInputElement> =>
+    (next?: React.RefObject<{ focus: () => void } | null>, submitIfLast?: boolean): React.KeyboardEventHandler<HTMLInputElement> =>
     async (e) => {
       if (e.key !== "Enter") return;
       e.preventDefault();
@@ -216,16 +217,16 @@ const PoolDepositModal: React.FC<Props> = ({ open, member, targetPerMember, stor
                 disabled={depositLoading}
               />
               <div className="ws-when ws-when--2">
-                <input
+                <TmDateInput
                   ref={dateRef}
-                  type="date"
                   className="tm-input ws-when__in"
-                  aria-label="입금 날짜"
+                  ariaLabel="입금 날짜"
+                  placeholder="입금 날짜"
                   value={date}
                   min="1900-01-01"
                   max="9999-12-31"
-                  onChange={(e) => setDate(e.target.value)}
-                  onKeyDown={onEnterNext(memoRef)}
+                  onChange={setDate}
+                  onKeyDown={onEnterNext(memoRef) as React.KeyboardEventHandler<HTMLElement>}
                   disabled={depositLoading}
                 />
                 <input

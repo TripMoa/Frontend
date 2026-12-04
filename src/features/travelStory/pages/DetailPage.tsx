@@ -1,13 +1,11 @@
-import { AvatarGlyph } from "../../../shared/components/AvatarGlyph";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import CommentSection from "../components/CommentSection";
-import { toggleLike as toggleLikeAPI } from "../../../api/stories.api";
+import { toggleLike as toggleLikeAPI, copyItinerary } from "../../../api/stories.api";
 import { submitReport } from '../../../api/report.api';
-import { ReportModal } from "../../report/components";
+import ReportModal from "../../report/components/ReportModal";
 import "../styles/travelStory.css";
 import "../styles/DetailPage.css";
 import { createTrip } from "../../../api/trip.api";
-import { getPlaces, createPlace } from "../../../api/place.api";
 import { useNavigate } from "react-router-dom";
 import { TripCreateModal } from "../../myTrips/components/TripCreateModal";
 import RouteSection from "../components/RouteSection";
@@ -16,9 +14,8 @@ import ExpenseSummary from "../components/ExpenseSummary";
 import { useAuth } from "../../user/pages/AuthContext";
 import { useAccessGuard } from "../../../shared/hooks/useAccessGuard";
 import { ActionPromptModal } from "../../../shared/components/ActionPromptModal";
-import { showAlert } from "../../../shared/dialog/dialog";
-import { formatDate, formatWon } from "../../../shared/utils/format";
 
+// 사진 칸을 1번째 사진부터 보이게 정리 (첫 화면 깜빡임 방지)
 const showFirstSliderImage = (html: string) => {
   if (!html || typeof DOMParser === "undefined") return html;
   try {
@@ -26,6 +23,7 @@ const showFirstSliderImage = (html: string) => {
     doc.querySelectorAll(".slider-images-container").forEach((container) => {
       const imgs = Array.from(container.querySelectorAll("img")) as HTMLImageElement[];
       imgs.forEach((img, idx) => { img.style.display = idx === 0 ? "block" : "none"; });
+      // 이전 버전에서 저장된 이전/다음 버튼 색 제거 (CSS 디자인 적용)
       container.parentElement?.querySelectorAll<HTMLElement>(".slider-prev-btn, .slider-next-btn").forEach((btn) => {
         ["background", "color", "border", "border-radius"].forEach((p) => btn.style.removeProperty(p));
       });
@@ -38,6 +36,7 @@ const showFirstSliderImage = (html: string) => {
   }
 };
 
+// description HTML을 dangerouslySetInnerHTML로 렌더링 (불필요한 리렌더링 방지를 위해 memo 적용)
 const StoryDescription = React.memo(({ html }: { html: string }) => (
   <div
     className="detail-description"
@@ -67,24 +66,29 @@ function DetailPage({
   toggleFollow,
   incrementViews,
   currentUserId,
+  onEdit,
+  onDelete,
 }: DetailPageProps) {
   const { isAuthenticated } = useAuth();
   const { requireLogin, showLoginModal, closeLoginModal, moveToLogin } =
     useAccessGuard();
 
+  // 1번째 사진부터 보이도록 정리한 본문
   const descriptionHtml = useMemo(() => showFirstSliderImage(story.description), [story.description]);
 
+  // 상세 페이지 진입 시 맨 위로 스크롤
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   }, [story.id]);
 
   // 조회수 중복 증가 방지용 플래그
   const hasIncrementedViews = useRef(false);
+  // props의 isFollowed가 없으면 followedStories 배열로 fallback
   const isFollowed =
     story.isFollowed !== undefined
       ? story.isFollowed
       : followedStories.includes(story.id);
-  const [, setCommentCount] = useState(0);
+  const [commentCount, setCommentCount] = useState(0);
   const [liked, setLiked] = useState<boolean>(
     likedStories.includes(story.id) || (story.isLiked ?? false)
   );
@@ -94,7 +98,7 @@ function DetailPage({
   const [showReportMenu, setShowReportMenu] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
   const navigate = useNavigate();  
-  const [isCreatingTrip] = useState(false);
+  const [isCreatingTrip, setIsCreatingTrip] = useState(false);
   const [showTripModal, setShowTripModal] = useState(false);
   const [tripFormData, setTripFormData] = useState({
     title: "",
@@ -104,17 +108,20 @@ function DetailPage({
   });
   const [isSubmittingTrip, setIsSubmittingTrip] = useState(false);
 
+  // nickname 우선, 없으면 name으로 표시
   const rawAuthor = story?.author || {};
   const displayName =
     rawAuthor.nickname?.trim() || rawAuthor.name?.trim() || "알 수 없음";
   const author = { ...rawAuthor, displayName };
 
+  // 상대경로 이미지 URL을 절대경로로 변환
   const normalizeImageUrl = (url: string) => {
     if (!url) return "";
     if (url.startsWith("http")) return url;
     return `${import.meta.env.VITE_API_BASE_URL}${url.startsWith("/") ? "" : "/"}${url}`;
   };
 
+  // tags가 문자열이면 쉼표로 분리, 배열이면 그대로 사용
   const getTravelStyles = () => {
     if (!story.tags) return [];
     if (Array.isArray(story.tags)) return story.tags;
@@ -129,7 +136,19 @@ function DetailPage({
 
   const tags = getTravelStyles();
 
-  const displayDate = formatDate(story.date || story.createdAt);
+  // createdAt을 한국어 날짜 형식으로 변환
+  const displayDate =
+    story.date ||
+    (story.createdAt
+      ? new Date(story.createdAt)
+          .toLocaleDateString("ko-KR", {
+            year: "numeric",
+            month: "numeric",
+            day: "numeric",
+          })
+          .replace(/\. /g, ". ")
+          .replace(/\.$/, "")
+      : "");
 
   // 일정 저장 메뉴 외부 클릭 시 닫기
   useEffect(() => {
@@ -153,7 +172,7 @@ function DetailPage({
     }
   }, [story.id, incrementViews, isAuthenticated]);
 
-  // 좋아요 상태 동기화
+  // 좋아요 상태 동기화 - likedStories 업데이트 시 반영
   useEffect(() => {
     setLiked(likedStories.includes(story.id) || (story.isLiked ?? false));
   }, [likedStories, story.id]);
@@ -171,7 +190,7 @@ function DetailPage({
     return (
       <div className="detail-avatar-placeholder"
         style={{ background: author.avatarColor || 'var(--tm-ink)', fontSize: '22px' }}>
-        <AvatarGlyph value={author.avatarEmoji} />
+        {author.avatarEmoji}
       </div>
     );
   }
@@ -182,7 +201,7 @@ function DetailPage({
   );
 };
 
-  // 좋아요 토글
+  // 좋아요 토글 - API 호출 후 로컬 상태 반영
   const handleToggleLike = async () => {
     if (!requireLogin()) return;
     try {
@@ -191,19 +210,25 @@ function DetailPage({
       setLiked(likedResult);
       setLikes((prev) => (likedResult ? prev + 1 : prev - 1));
     } catch (e) {
-      console.error("좋아요 실패", e);
+      alert("좋아요 처리에 실패했어요.");
     }
   };
 
   const handleUseItinerary = () => {
   if (!requireLogin()) return;
   setShowItineraryMenu(false);
+  // 비공개 여행기는 일정을 가져올 수 없음 (빈 여행이 생기지 않게 먼저 막음)
+  if (story.isPublic === false) {
+    alert("비공개 여행기는 일정을 가져올 수 없어요.");
+    return;
+  }
   setShowTripModal(true);
 };
 
-  
+  // description 렌더링 후 이미지 슬라이더 초기화 (상대경로 URL 변환 및 prev/next 버튼 이벤트 등록)
   useEffect(() => {
     setTimeout(() => {
+      // 사진 칸을 본문 맨 위로 (여러 개면 하나로 합침)
       const descEl = document.querySelector(".detail-description");
       if (descEl) {
         const allSliders = Array.from(descEl.querySelectorAll(".image-slider-wrapper")) as HTMLElement[];
@@ -218,6 +243,7 @@ function DetailPage({
               other.remove();
             });
           }
+          // 2장 이상인데 이전/다음 버튼이 없으면 생성
           if (main.querySelectorAll(".slider-images-container img").length > 1 && !main.querySelector(".slider-prev-btn")) {
             ["slider-prev-btn", "slider-next-btn"].forEach((cls, i) => {
               const btn = document.createElement("button");
@@ -251,6 +277,7 @@ function DetailPage({
         if (allImages.length === 0) return;
         let currentIndex = 0;
 
+        // 첫 번째 이미지만 표시, 나머지 숨김
         allImages.forEach((img, idx: number) => {
           const imgElement = img as HTMLElement;
           imgElement.style.position = "absolute";
@@ -310,27 +337,18 @@ function DetailPage({
     });
     const newTripId = tripRes.data.tripId;
 
+    // 장소 복사 실패해도 워크스페이스로 이동
     if (story.tripId) {
       try {
-        const placesRes = await getPlaces(story.tripId);
-        for (const place of placesRes.data) {
-          await createPlace({
-            tripId: newTripId,
-            name: place.name,
-            address: place.address,
-            category: place.category,
-            lat: place.lat,
-            lng: place.lng,
-          });
-        }
+        await copyItinerary(story.id, newTripId);
       } catch (placeError) {
-        console.error("장소 복사 실패:", placeError);
+        alert("새 여행은 만들었지만 장소를 가져오지 못했어요.");
       }
     }
 
     navigate(`/workspace/${newTripId}`);
-  } catch {
-    void showAlert("여행 계획 생성에 실패했습니다.");
+  } catch (e) {
+    alert("여행 계획 생성에 실패했습니다.");
   } finally {
     setIsSubmittingTrip(false);
     setShowTripModal(false);
@@ -339,11 +357,14 @@ function DetailPage({
 
   return (
   <div className="detail-page-container">
-    <button type="button" className="tm-btn tm-btn--ghost tm-btn--sm tm-page-head__back" onClick={goBack}>
-      ‹ 여행기
-    </button>
     <div className="detail-page-content">
       <div className="detail-header">
+        <button onClick={goBack} className="detail-close-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+            style={{ width: "24px", height: "24px", fill: "var(--tm-ink)" }}>
+            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+          </svg>
+        </button>
 
         <div className="detail-header-left">
           <div className="detail-title-row">
@@ -373,11 +394,11 @@ function DetailPage({
           {story.type === 'REVIEW' && story.budget && (
             <div className="detail-info-chips">
               <div className="detail-chip">
-                {formatWon(parseInt(story.budget))}
+                {parseInt(story.budget).toLocaleString()}원
               </div>
             </div>
           )}
-        </div> 
+        </div> {/* detail-header-left 닫기 */}
 
         {/* 프로필 사진 */}
         <div className="detail-author-info">
@@ -385,6 +406,7 @@ function DetailPage({
           <div className="detail-author-text">
             <div className="detail-author-name">
               {author.displayName}
+              {/* 여럿이 간 여행이면 "외 n명" */}
               {story.type === 'REVIEW' && (story.memberCount ?? 0) > 1 && ` 외 ${story.memberCount - 1}명`}
             </div>
           </div>
@@ -411,7 +433,7 @@ function DetailPage({
             )}
           </div>
         )}
-      </div> 
+      </div> {/* detail-header 닫기 */}
 
       <StoryDescription html={descriptionHtml} />
 
@@ -427,7 +449,7 @@ function DetailPage({
             </svg>
             <span>{likes}</span>
           </button>
-          <div className="detail-action-tooltip">좋아요</div>
+          <div className="detail-action-tooltip">LIKES</div>
         </div>
 
         {story.type === 'REVIEW' && (
@@ -442,17 +464,17 @@ function DetailPage({
                 <line x1="5" y1="12" x2="19" y2="12" />
               </svg>
             </button>
-            <div className="detail-action-tooltip">이 일정 사용하기</div>
+            <div className="detail-action-tooltip">USE THIS ITINERARY</div>
             {showItineraryMenu && (
               <div className="itinerary-menu">
                 <button className="itinerary-menu-item"
                   onClick={() => { toggleFollow(story.id); setShowItineraryMenu(false); }}>
-                  {isFollowed ? "목록에서 제거" : "저장한 일정에 담기"}
+                  {isFollowed ? "목록에서 제거" : "SAVED ITINERARIES에 저장"}
                 </button>
                 <button className="itinerary-menu-item"
                   onClick={handleUseItinerary}
                   disabled={isCreatingTrip}>
-                  {isCreatingTrip ? "생성 중..." : "이 일정 사용하기"}
+                  {isCreatingTrip ? "생성 중..." : "USE THIS ITINERARY"}
                 </button>
               </div>
             )}
@@ -460,16 +482,16 @@ function DetailPage({
         )}
 
         <div className="detail-date-info">
-          <div className="detail-views-text">조회 {story.views}</div>
+          <div className="detail-views-text">{story.views} VIEWS</div>
           <div className="detail-created-date">{displayDate}</div>
         </div>
       </div>
     </div> 
 
-    {/* 계획한 동선 */}
+    {/* 계획한 동선 - route 없으면 숨김 */}
     {story.type === 'REVIEW' && <RouteSection route={story.route} />}
 
-    {/* 여행 경비 */}
+    {/* 여행 경비 - 숨김이면 표시 안 함 */}
     {story.type === 'REVIEW' && story.showExpense !== false && story.expenses && (
       <div className="detail-expenses">
         <h2 className="detail-expenses-title">여행 경비 총정리</h2>

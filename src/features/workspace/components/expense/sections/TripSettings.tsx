@@ -4,6 +4,7 @@
 // 값을 바꾸고 미리보기/적용하는 동작은 예전 화면 그대로이고, 항상 펼쳐 두던 것을 버튼으로 여는 창으로 옮겼다.
 import React, { useState } from "react";
 import WsConfirm from "../../layout/WsConfirm";
+import TmSelect from "../../../../../shared/components/TmSelect";
 import type {
   ExpenseSettings,
   PaymentMode,
@@ -143,51 +144,51 @@ const TripSettings: React.FC<TripSettingsProps> = ({
             <div className="tm-modal__body">
               <div className="tm-field">
                 <label className="tm-label" htmlFor="ws-set-pm">정산 방식</label>
-                <select
+                <TmSelect
                   id="ws-set-pm"
-                  className="tm-select"
                   value={settings.paymentMode}
-                  onChange={(e) => setPaymentMode(e.target.value as PaymentMode)}
+                  onChange={(v) => setPaymentMode(v as PaymentMode)}
                   disabled={lockFields}
-                >
-                  <option value="INDIVIDUAL">결제 후 정산</option>
-                  <option value="POOL">모임 통장</option>
-                  <option value="HYBRID">통합 버전</option>
-                </select>
+                  options={[
+                    { value: "INDIVIDUAL", label: "결제 후 정산" },
+                    { value: "POOL", label: "모임 통장" },
+                    { value: "HYBRID", label: "통합 버전" },
+                  ]}
+                />
                 <p className="ws-aidesc ws-set__hint">{MODE_HINT[settings.paymentMode] ?? MODE_HINT.INDIVIDUAL}</p>
               </div>
 
               {!isPool && (
                 <div className="tm-field">
                   <label className="tm-label" htmlFor="ws-set-round">잔돈 배분 방식</label>
-                  <select
+                  <TmSelect
                     id="ws-set-round"
-                    className="tm-select"
                     value={settings.roundingRule}
-                    onChange={(e) => setRoundingRule(e.target.value as RoundingRule)}
+                    onChange={(v) => setRoundingRule(v as RoundingRule)}
                     disabled={lockFields}
-                  >
-                    <option value="PAYER">나머지 금액 결제자에게 할당</option>
-                    <option value="SEQUENTIAL">나머지 금액 순서대로 할당</option>
-                    <option value="RANDOM">나머지 금액 랜덤으로 할당</option>
-                  </select>
+                    options={[
+                      { value: "PAYER", label: "나머지 금액 결제자에게 할당" },
+                      { value: "SEQUENTIAL", label: "나머지 금액 순서대로 할당" },
+                      { value: "RANDOM", label: "나머지 금액 랜덤으로 할당" },
+                    ]}
+                  />
                 </div>
               )}
 
               {(isPool || isHybrid) && (
                 <div className="tm-field">
                   <label className="tm-label" htmlFor="ws-set-rest">잔액 배분 방식</label>
-                  <select
+                  <TmSelect
                     id="ws-set-rest"
-                    className="tm-select"
                     value={settings.remainingRule}
-                    onChange={(e) => setRemainingRule(e.target.value as RemainingRule)}
+                    onChange={(v) => setRemainingRule(v as RemainingRule)}
                     disabled={lockFields}
-                  >
-                    <option value="AUTO">입금 비율 기준으로 자동 분배</option>
-                    <option value="EQUAL">전체 멤버 1/N로 분배</option>
-                    <option value="CARRY">다음 여행으로 이월</option>
-                  </select>
+                    options={[
+                      { value: "AUTO", label: "입금 비율 기준으로 자동 분배" },
+                      { value: "EQUAL", label: "전체 멤버 1/N로 분배" },
+                      { value: "CARRY", label: "다음 여행으로 이월" },
+                    ]}
+                  />
                 </div>
               )}
 

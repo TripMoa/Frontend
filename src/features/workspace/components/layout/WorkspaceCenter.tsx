@@ -23,6 +23,7 @@ import { ExpenseView } from "../expense";
 import { VoucherView } from "../voucher";
 import { NoticeView } from "../notice";
 import { DayAllView, DayDetailView } from "../schedule";
+import { OPEN_TOUR_EVENT } from "./WorkspaceTour";
 import WorkspaceTripModal from "./WorkspaceTripModal";
 import WorkspaceMemberModal from "./WorkspaceMemberModal";
 import NoticeModal from "../notice/NoticeItemModal";
@@ -39,6 +40,16 @@ import WsConfirm from "./WsConfirm";
 
 interface Props {
   noticeStore: UseNoticesStore;
+}
+
+// "DAY 3" → 여행 시작일 + 2일 (YYYY-MM-DD). 계산할 수 없으면 undefined
+function dayToDate(startDate: string | undefined, day: string): string | undefined {
+  const m = /^DAY\s*(\d+)$/i.exec(day.trim());
+  const s = /^(\d{4})-(\d{2})-(\d{2})/.exec(startDate ?? "");
+  if (!m || !s) return undefined;
+  const d = new Date(Number(s[1]), Number(s[2]) - 1, Number(s[3]) + Number(m[1]) - 1);
+  const p2 = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
 }
 
 const WorkspaceCenter: React.FC<Props> = ({ noticeStore }) => {
@@ -270,9 +281,9 @@ const WorkspaceCenter: React.FC<Props> = ({ noticeStore }) => {
       Object.entries(allDays).flatMap(([day, dayNodes]) =>
         dayNodes
           .filter((n) => n.id != null)
-          .map((n) => ({ id: n.id as number, day, time: n.time, title: n.title })),
+          .map((n) => ({ id: n.id as number, day, time: n.time, title: n.title, date: dayToDate(trip.startDate, day), category: n.placeInfo?.category })),
       ),
-    [allDays],
+    [allDays, trip.startDate],
   );
 
   const handleLeaveTrip = async () => {
@@ -343,7 +354,7 @@ const WorkspaceCenter: React.FC<Props> = ({ noticeStore }) => {
             <div className="tm-topbar__menu" ref={dropdownRef}>
               <button
                 type="button"
-                className="tm-btn tm-btn--icon"
+                className="tm-btn tm-btn--sm tm-btn--icon"
                 aria-label="더 보기"
                 aria-expanded={open}
                 onClick={toggle}
@@ -364,6 +375,16 @@ const WorkspaceCenter: React.FC<Props> = ({ noticeStore }) => {
                       여행 수정
                     </button>
                   )}
+                  <button
+                    type="button"
+                    className="tm-dropdown__item"
+                    onClick={() => {
+                      window.dispatchEvent(new Event(OPEN_TOUR_EVENT));
+                      toggle();
+                    }}
+                  >
+                    사용법 보기
+                  </button>
                   <button
                     type="button"
                     className="tm-dropdown__item tm-dropdown__item--danger"
@@ -498,6 +519,10 @@ const WorkspaceCenter: React.FC<Props> = ({ noticeStore }) => {
                 }}
                 generationLock={generation}
                 actionsSlot={tabActionsEl}
+                onOpenAi={() => {
+                  selectTab("DAY ALL", "timeline");
+                  setAutoOpenAiModal(true);
+                }}
               />
             )}
           </div>

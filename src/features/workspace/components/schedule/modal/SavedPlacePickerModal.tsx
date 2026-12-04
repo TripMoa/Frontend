@@ -131,7 +131,7 @@ const SavedPlacePickerModal: React.FC<Props> = ({
         <div className="tm-modal__body">
           {replacing && <p className="tm-hint">고른 장소로 바뀌어요. 순서와 머무는 시간은 그대로예요.</p>}
           {unscheduledCount > 0 && (
-            <p className="tm-hint">일정 미포함 {unscheduledCount}곳이 위에 있어요.</p>
+            <p className="tm-hint">일정 미포함 장소 {unscheduledCount}개가 위에 있어요.</p>
           )}
           <div className="ws-fld">
             <input

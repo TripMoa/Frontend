@@ -69,7 +69,7 @@
 
 /* 초대 모달 */
 .ws-invite-url { display: block; margin-bottom: 8px; word-break: break-all; }
-.ws-invite-msg { margin: 0 0 12px; color: var(--tm-mute); }
+.ws-invite-msg { margin: 0 0 12px; color: var(--tm-mute); line-height: 1.5; white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere; }   /* 글자 중간에서 줄이 꺾이지 않게 */
 
 @media (max-width: 860px) {
   #workspace-ui.ws-container { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
@@ -82,15 +82,15 @@
 #workspace-ui.ws-container.active {
   display: grid;
   grid-template-columns: 84px minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto minmax(0, 1fr);
   column-gap: 24px;
-  align-content: start;
-  padding: 32px max(20px, calc((100% - 1240px) / 2)) 80px;
-  overflow-y: auto;
+  align-content: stretch;
+  padding: 32px max(20px, calc((100% - 1240px) / 2)) 0;
+  overflow: hidden;   /* 전체는 스크롤하지 않고, 아래 .ws-body 만 스크롤 */
 }
 #workspace-ui .ws-main { display: contents; }
 #workspace-ui .ws-shell-head { grid-column: 1 / -1; grid-row: 1; padding: 0; }
-#workspace-ui .ws-body { grid-column: 2; grid-row: 2; min-width: 0; overflow: visible; padding: 0; }
+#workspace-ui .ws-body { grid-column: 2; grid-row: 2; min-width: 0; min-height: 0; overflow-y: auto; padding: 0 0 48px; }
 #workspace-ui .ws-rail {
   grid-column: 1;
   grid-row: 2;
@@ -115,15 +115,16 @@
 .ws-all-actions { display: flex; gap: 8px; margin-bottom: 12px; }
 
 /* 일정(전체): 장소 목록 + 지도 */
-.ws-all { display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 24px; align-items: start; }
-.ws-all__side { background: var(--tm-paper); border-top: var(--tm-bd-thin); border-bottom: var(--tm-bd-thin); }
+.ws-all { --ws-all-h: 520px; display: grid; grid-template-columns: 450px minmax(0, 1fr); gap: 24px; align-items: start; }
+.ws-all__side { display: flex; flex-direction: column; height: var(--ws-all-h); background: var(--tm-paper); border-top: var(--tm-bd-thin); border-bottom: var(--tm-bd-thin); }   /* 지도와 같은 높이 */
+.ws-all__side > * { flex: none; }
 .ws-all__filter { display: flex; align-items: flex-end; gap: 16px; padding: 16px 8px 8px; border-bottom: 1px solid var(--tm-line); }
 .ws-all__filter .tm-input { flex: 1; min-width: 0; height: 34px; }
-.ws-all__filter .tm-select { flex: 1; min-width: 0; box-sizing: border-box; font-size: var(--tm-fs-sm); }
+.ws-all__filter .tm-select { flex: none; width: 124px; min-width: 0; box-sizing: border-box; font-size: var(--tm-fs-sm); }
 .ws-all__count { padding: 16px 8px 8px; font: 700 var(--tm-fs-sm)/1.4 var(--tm-font); color: var(--tm-mute); border-bottom: 1px solid var(--tm-line); }
 .ws-all__count b { margin-left: 4px; color: var(--tm-ink); font-weight: 800; }
 .ws-all__warn { margin: 0; padding: 10px 8px; border-bottom: 1px solid var(--tm-line); }
-.ws-all__list { max-height: calc(100vh - 360px); min-height: 240px; overflow-y: auto; }
+.ws-all__list { min-height: 240px; }
 .ws-all__row { display: flex; align-items: center; gap: 10px; padding: 16px 8px; border-bottom: 1px solid var(--tm-line); cursor: pointer; }
 .ws-all__row:hover { background: var(--tm-soft); }
 .ws-all__row:focus-visible { outline: 2px solid var(--tm-ink); outline-offset: -2px; }
@@ -133,16 +134,18 @@
 .ws-all__sub { margin-top: 2px; font: 600 var(--tm-fs-sm)/1.4 var(--tm-font); color: var(--tm-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ws-all__row .ws-all__cat.tm-select { flex: none; width: 92px; font-size: var(--tm-fs-sm); }
 .ws-all__row .ws-all__del { flex: none; color: var(--tm-red-strong); }
-.ws-all__map { height: 520px; }
+.ws-all__map { height: var(--ws-all-h); }
 .ws-all__mapmsg { position: absolute; inset: 0; display: grid; place-items: center; background: var(--tm-soft); color: var(--tm-mute); font: 700 var(--tm-fs-md)/1.5 var(--tm-font); pointer-events: none; }
 .ws-all__mapcount { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); pointer-events: none; }
-@media (max-width: 1100px) { .ws-all { grid-template-columns: 1fr; } .ws-all__map { height: 420px; min-height: 0; } }
+@media (max-width: 1100px) { .ws-all { grid-template-columns: 1fr; } .ws-all__side { height: auto; } .ws-all__scroll { flex: none; max-height: 420px; } .ws-all__map { height: 420px; min-height: 0; } }
 
 /* ── 일정(DAY n): 시간 목록 + 지도 ── */
 .ws-day { display: grid; grid-template-columns: 450px minmax(0, 1fr); gap: 24px; align-items: start; }
-.ws-day.is-edit { grid-template-columns: 560px minmax(0, 1fr); }
-.ws-day__list { background: var(--tm-paper); border-top: var(--tm-bd-thin); border-bottom: var(--tm-bd-thin); padding: 8px 16px; min-width: 0; }
+.ws-day.is-edit { grid-template-columns: 450px minmax(0, 1fr); }   /* 수정 중에도 폭을 바꾸지 않는다(전체 탭과 같은 폭) */
+.ws-day__list { background: var(--tm-paper); border-top: var(--tm-bd-thin); border-bottom: var(--tm-bd-thin); padding: 8px 8px; min-width: 0; height: 560px; display: flex; flex-direction: column; overflow: hidden; }   /* 지도와 같은 높이 · 머리줄은 고정, 아래만 스크롤 */
+.ws-day__list > * { flex: none; }
 .ws-day__bar { display: flex; align-items: center; gap: 8px; padding: 8px 0; }
+.ws-day__scroll { flex: 1 1 0 !important; min-height: 0; overflow-y: auto; }
 .ws-cap { flex: 1; font: 700 var(--tm-fs-sm)/1.4 var(--tm-font); color: var(--tm-mute); letter-spacing: .02em; }
 .ws-cap b { margin-left: 6px; color: var(--tm-ink); font-weight: 800; }
 .ws-day__modes { display: flex; gap: 8px; }
@@ -156,7 +159,7 @@
 .ws-node[data-over] .tm-row-card { background: var(--tm-yellow); }
 .ws-node .tm-node__time .tm-linkbtn { display: block; width: 100%; margin: 6px 0 0; text-align: right; white-space: nowrap; }
 /* 시간 칸: '지하철 25분' 같은 이동 안내가 줄바꿈되지 않도록 공용 58px 보다 넓게 */
-.ws-node.tm-node { grid-template-columns: 78px 16px minmax(0, 1fr); }
+.ws-node.tm-node { grid-template-columns: 64px 16px minmax(0, 1fr); }
 .ws-node .tm-node__time > small { display: block; }
 .ws-row__main { min-width: 0; }
 .ws-row__title { display: flex; align-items: center; gap: 8px; font-weight: 800; }
@@ -174,6 +177,8 @@
 @media (max-width: 1100px) {
   .ws-day, .ws-day.is-edit { grid-template-columns: 1fr; }
   .ws-day__map { position: relative; height: 420px; min-height: 0; }
+  .ws-day__list { height: auto; overflow: visible; }
+  .ws-day__scroll { flex: none !important; max-height: 420px; }
 }
 
 /* ── 정거장 상세 ── */
@@ -201,7 +206,7 @@
 .ws-menu.tm-dropdown__menu { display: block; right: 0; left: auto; top: calc(100% + 4px); z-index: 120; min-width: 200px; }
 .ws-menu__sub { padding-left: 28px; }
 .ws-copy { display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0; border: 1px solid transparent; background: transparent; color: var(--tm-mute); font: 700 var(--tm-fs-xs)/1 var(--tm-font); cursor: pointer; }
-.ws-copy:hover { background: var(--tm-soft); color: var(--tm-ink); }
+.ws-copy:hover { background: var(--tm-soft); color: var(--tm-ink); pointer-events: auto; cursor: default; }
 .ws-copy:focus-visible { outline: 2px solid var(--tm-ink); outline-offset: 1px; }
 .ws-copy svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; }
 .ws-link { font: 700 var(--tm-fs-sm)/1.4 var(--tm-font); color: var(--tm-ink); text-decoration: underline; text-underline-offset: 3px; }
@@ -229,7 +234,7 @@
 .ws-info { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 1px solid var(--tm-ink); border-radius: 50%; background: var(--tm-paper); color: var(--tm-ink); font: italic 800 var(--tm-fs-xs)/1 var(--tm-font); cursor: pointer; }
 .ws-info:hover, .ws-info[aria-expanded="true"] { background: var(--tm-yellow); }
 .ws-info:focus-visible { outline: 2px solid var(--tm-ink); outline-offset: 2px; }
-.ws-tip { position: absolute; z-index: 120; left: 0; top: calc(100% + 8px); width: 280px; max-width: 100%; padding: 12px 14px; background: var(--tm-paper); border: 1px solid var(--tm-ink); font: 600 var(--tm-fs-sm)/1.5 var(--tm-font); color: var(--tm-ink); }
+.ws-tip { position: absolute; z-index: 120; left: 0; top: calc(100% + 8px); width: 280px; max-width: 100%; padding: 12px 14px; background: var(--tm-paper); border: 1px solid var(--tm-ink); font: 600 var(--tm-fs-sm)/1.5 var(--tm-font); color: var(--tm-ink); pointer-events: auto; cursor: default; }
 
 .ws-memo.tm-textarea { border: 0; border-bottom: 2px solid var(--tm-ink); background: transparent; min-height: 72px; padding: 8px 2px; resize: vertical; }
 .ws-memo__foot { margin-top: 4px; }
@@ -270,7 +275,7 @@
 .ws-pick.tm-modal { width: min(640px, 100%); }
 .ws-pick__top { padding: 0 20px 12px; border-bottom: 1px solid var(--tm-line); }
 .ws-pick__top .tm-hint { margin: 0 0 8px; }
-.ws-pick__count { color: var(--tm-ink); }
+.ws-pick__count { color: var(--tm-ink); pointer-events: auto; cursor: default; }
 .ws-pick__list { min-height: 160px; padding-top: 0; }
 .ws-pick__row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--tm-line); }
 .ws-pick__main { flex: 1; min-width: 0; }
@@ -376,7 +381,7 @@
 
 /* ── 좁은 화면(≤1100px): 레일을 위쪽 한 줄로 (시안과 같은 기준) ── */
 @media (max-width: 1100px) {
-  #workspace-ui.ws-container.active { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; padding: 24px 16px 60px; }
+  #workspace-ui.ws-container.active { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); padding: 24px 16px 0; }
   #workspace-ui .ws-rail { grid-column: 1; grid-row: 2; position: static; flex-direction: row; margin: 0 0 16px; padding: 4px; overflow: visible; }
   #workspace-ui .ws-rail__btn { flex: 1 1 0; min-width: 72px; padding: 10px 4px; }
   #workspace-ui .ws-rail__btn svg { width: 24px; height: 24px; }
@@ -384,7 +389,7 @@
 }
 
 /* ── 일정(전체) 목록: 시안의 .x-plist 와 같은 모양 (그룹 머리글 · 줄 목록 · 눌러서 펼치는 동작) ── */
-.ws-all__scroll { max-height: calc(100vh - 400px); min-height: 240px; overflow-y: auto; }
+.ws-all__scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; }   /* 목록만 칸 안에서 스크롤 */
 .ws-all__cap.ws-cap { display: flex; align-items: center; padding: 16px 8px 8px; border-bottom: 1px solid var(--tm-line); }
 .ws-all__wrap { display: grid; gap: 0; }
 .ws-all__wrap > .ws-all__row.tm-row-card { margin: 0; border: 0; border-bottom: 1px solid var(--tm-line); background: transparent; padding: 16px 8px; display: flex; align-items: center; gap: 10px; }
@@ -398,7 +403,7 @@
 /* ── 지도 위 핀 · 말풍선 (mapStyle.ts 가 만든다) ── */
 .ws-pin { display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--tm-ink); border-radius: 50%; background: var(--tm-cat, var(--tm-ink)); font: 800 var(--tm-fs-xs)/1 var(--tm-font); cursor: pointer; }
 .ws-pin--tmp { width: 16px; height: 16px; background: var(--tm-ink); }
-.ws-iw { min-width: 180px; max-width: 260px; padding: 12px 14px; font-family: var(--tm-font); color: var(--tm-ink); }
+.ws-iw { min-width: 180px; max-width: 260px; padding: 12px 14px; font-family: var(--tm-font); color: var(--tm-ink); pointer-events: auto; cursor: default; }
 .ws-iw__top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .ws-iw__rt { font: 700 var(--tm-fs-sm)/1.4 var(--tm-font); color: var(--tm-mute); }
 .ws-iw__time { font: 700 var(--tm-fs-sm)/1.4 var(--tm-font); color: var(--tm-mute); }
@@ -416,7 +421,7 @@
 .ws-warnline { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; padding: 4px 0 4px 12px; border-left: 3px solid var(--tm-warn-line); font: 700 var(--tm-fs-md)/1.5 var(--tm-font); color: var(--tm-warn-text); }
 .ws-warnline .tm-btn { color: var(--tm-ink); text-decoration: underline; padding: 0 4px; }
 .ws-ailist { margin: -8px 0 16px; padding: 10px 14px 10px 30px; background: var(--tm-soft); font: 600 var(--tm-fs-sm)/1.6 var(--tm-font); color: var(--tm-mute); }
-.ws-morebar { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; margin-top: 20px; padding: 14px 4px; border: 0; border-top: 1px solid var(--tm-line); background: transparent; text-align: left; cursor: pointer; font: 800 var(--tm-fs-md)/1.2 var(--tm-font); color: var(--tm-ink); }
+.ws-morebar { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; margin-top: 20px; padding: 14px 4px; border: 0; border-top: 1px solid var(--tm-line); background: transparent; text-align: left; cursor: pointer; font: 800 var(--tm-fs-md)/1.2 var(--tm-font); color: var(--tm-ink); pointer-events: auto; cursor: default; }
 .ws-morebar:hover { background: var(--tm-soft); }
 .ws-morebar:focus-visible { outline: 2px solid var(--tm-ink); outline-offset: -2px; }
 .ws-morebar .tm-hint { min-width: 0; }
@@ -538,3 +543,59 @@
 .ws-ng__list { margin-top: 12px; }
 .ws-ntag__in.tm-input { width: 150px; height: 34px; }
 .ws-ntag__manage { margin-top: 4px; justify-self: start; }
+
+/* ── 일정 화면(전체·DAY): 목록·지도를 화면 높이에 맞춰 본문(.ws-body) 스크롤을 없앤다. 아주 낮은 화면에서만 최소 높이로 스크롤 ── */
+@media (min-width: 1101px) {
+  #workspace-ui .ws-body:has(#view-timeline.active .ws-day, #view-timeline.active .ws-all) { display: flex; flex-direction: column; padding-bottom: 24px; }
+  #workspace-ui .ws-body:has(#view-timeline.active .ws-day, #view-timeline.active .ws-all) > .ws-subnav { flex: none; }
+  #workspace-ui .ws-body > #view-timeline.active:has(.ws-day, .ws-all) { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+  #view-timeline.active > .ws-inner { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+  #view-timeline.active > .ws-inner > * { flex: none; }
+  #view-timeline.active > .ws-inner > .ws-day,
+  #view-timeline.active > .ws-inner > .ws-all { flex: 1 1 auto; min-height: 460px; align-items: stretch; grid-template-rows: minmax(0, 1fr); }
+  .ws-day__list, .ws-all__side { height: auto; min-height: 0; }
+  .ws-day__map, .ws-all__map { height: auto; min-height: 0; position: relative; top: auto; }
+}
+
+/* 빈 일차 안내 */
+.ws-day__empty { display: grid; gap: 8px; justify-items: center; }
+.ws-day__empty-acts { display: flex; gap: 8px; margin-top: 8px; }
+.ws-day__scroll:has(.ws-board) { padding-top: 12px; }   /* 첫 시각 라벨(맨 위 선에서 위로 걸침)이 스크롤 칸 경계에 잘리지 않게 */
+
+/* 지출 추가: 일정을 연결하면 날짜·상호명 칸을 숨기고 금액·항목만 한 줄로 보여준다 */
+.ws-expm__link { margin-bottom: 16px; }
+.ws-expm__linked { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.ws-expm__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: end; margin-bottom: 16px; }
+.ws-expm__pair .ws-when { display: contents; }
+.ws-expm__pair .ws-when__cell--dup { display: none; }
+.ws-expm__pair .ws-when:first-child .ws-when__cell:nth-child(2) { order: 1; }
+.ws-expm__pair .ws-when:last-child .ws-when__cell:nth-child(2) { order: 2; }
+
+.ws-ai__pin .tm-timeinput { flex: none; width: 120px; }
+.ws-ai__pin .tm-timeinput .ws-ai__time.tm-input { width: 100%; }
+
+/* 노란 안내 띠(시각 자동 계산) 안의 입력: 시각·이동수단을 같은 흰 상자(높이 32px)로 맞춘다 */
+.tm-notice--auto .tm-timeinput input,
+.tm-notice--auto .tm-sel__btn { box-sizing: border-box; height: 32px; padding: 0 28px 0 10px; border: var(--tm-bd-thin); background-color: #fff; font: 800 14px/1 var(--tm-font); }
+.tm-notice--auto .tm-timeinput input { width: 100%; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='2.2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; }
+.tm-notice--auto .tm-sel__btn { width: auto; min-width: 112px; background-position: right 8px center; }
+.tm-notice--auto .tm-sel__btn > span { line-height: 30px; }
+
+/* ── 사용법 안내(투어) ── */
+.ws-tour { position: fixed; inset: 0; z-index: calc(var(--tm-z-overlay) + 100); }
+.ws-tour__veil { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); }
+.ws-tour__spot { position: absolute; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .55); outline: 2px solid var(--tm-yellow); pointer-events: none; }
+.ws-tour__card { position: absolute; box-sizing: border-box; max-width: calc(100vw - 24px); padding: 18px 20px; background: var(--tm-paper); border: var(--tm-bd-thin); color: var(--tm-ink); font-family: var(--tm-font); }
+.ws-tour__step { font: 800 var(--tm-fs-xs)/1.4 var(--tm-font); color: var(--tm-mute); letter-spacing: .08em; }
+.ws-tour__title { margin: 6px 0 8px; font: 900 18px/1.35 var(--tm-font); }
+.ws-tour__body { margin: 0 0 16px; font: 600 var(--tm-fs-sm)/1.6 var(--tm-font); word-break: keep-all; }
+.ws-tour__acts { display: flex; align-items: center; gap: 8px; }
+.ws-tour__spacer { flex: 1; }
+.ws-tour__sample { margin: -4px 0 16px; border: 1px dashed var(--tm-line-strong); background: var(--tm-bg-soft, #f4f4f2); }
+.ws-tour__sample-cap { display: block; padding: 6px 10px 0; font: 800 var(--tm-fs-xs)/1.4 var(--tm-font); color: var(--tm-mute); letter-spacing: .08em; }
+.ws-tour__row { display: flex; align-items: center; gap: 8px; padding: 7px 10px; font: 700 var(--tm-fs-sm)/1.4 var(--tm-font); }
+.ws-tour__row + .ws-tour__row { border-top: 1px solid var(--tm-line); }
+.ws-tour__lead { flex: none; min-width: 44px; font-weight: 800; }
+.ws-tour__name { flex: 1; min-width: 0; }
+/* 장소가 없을 때: 지도는 그대로 보이고 위에 흐린 막과 안내만 얹는다 */
+.ws-all__mapmsg--dim { background: rgba(255, 255, 255, .6); backdrop-filter: blur(1.5px); color: var(--tm-ink); pointer-events: auto; cursor: default; }

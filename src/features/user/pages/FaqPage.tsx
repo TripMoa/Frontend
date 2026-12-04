@@ -47,7 +47,7 @@ export default function FaqPage() {
             ‹ 마이페이지
           </button>
           <h1 className="tm-page-head__title">자주 묻는 질문</h1>
-          <p className="tm-page-head__desc">자주 묻는 질문을 한곳에서 빠르게 확인할 수 있도록 준비 중입니다.</p>
+          <p className="tm-page-head__desc">자주 묻는 질문을 한 화면에서 빠르게 확인할 수 있도록 준비 중입니다.</p>
         </div>
       </div>
 

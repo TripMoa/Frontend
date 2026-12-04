@@ -15,7 +15,8 @@ import "../../styles/modals.css";
 import { itemMatchesPlace } from "../../hooks/placeMatch";
 import type { GenerationLock } from "../../hooks/tripChange";
 import { useScheduleUndo } from "../../hooks/useScheduleUndo";
-import { ActionPromptModal } from "../../../../shared/components/ActionPromptModal";
+import { ActionPromptModal } from "../../../../shared/components/ActionPromptModal";
+import TmSelect from "../../../../shared/components/TmSelect";
 
 interface Place {
   id: string;
@@ -436,16 +437,13 @@ const DayAllView: React.FC<DayAllViewProps> = ({
               </div>
             )}
             <div className="ws-all__actrow ws-all__actrow--end">
-              <select
-                className="tm-select ws-all__cat"
-                aria-label={`${place.name} 카테고리`}
+              <TmSelect
+                className="ws-all__cat"
+                ariaLabel={`${place.name} 카테고리`}
                 value={place.category}
-                onChange={(e) => updateCategory(place.id, e.target.value)}
-              >
-                {CATEGORY_LIST.map((cat) => (
-                  <option key={cat} value={cat}>{cat}</option>
-                ))}
-              </select>
+                onChange={(v) => updateCategory(place.id, v)}
+                options={CATEGORY_LIST.map((cat) => ({ value: cat, label: cat }))}
+              />
               <span className="tm-grow" />
               <button
                 type="button"
@@ -477,17 +475,15 @@ const DayAllView: React.FC<DayAllViewProps> = ({
           {undoState.isUndoing ? "되돌리는 중..." : "이전 일정으로"}
         </button>
       )}
-      {savedPlaces.length > 0 && (
-        <button
-          type="button"
-          className="tm-btn tm-btn--sm tm-btn--primary"
-          onClick={handleOpenAiModal}
-          disabled={generationLock !== null}
-          title={generationLock ? "다른 멤버가 AI 일정을 만드는 중이에요" : undefined}
-        >
-          {generationLock ? "AI 생성 중..." : "AI 일정 생성"}
-        </button>
-      )}
+      <button
+        type="button"
+        className="tm-btn tm-btn--sm tm-btn--primary"
+        onClick={handleOpenAiModal}
+        disabled={generationLock !== null}
+        title={generationLock ? "다른 멤버가 AI 일정을 만드는 중이에요" : undefined}
+      >
+        {generationLock ? "AI 생성 중..." : "AI 일정 생성"}
+      </button>
     </>
   );
 
@@ -500,6 +496,12 @@ const DayAllView: React.FC<DayAllViewProps> = ({
         {/* ── 왼쪽: 장소 목록 ── */}
         <div className="ws-all__side">
           <div className="ws-all__filter">
+            <TmSelect
+              ariaLabel="카테고리"
+              value={category}
+              onChange={setCategory}
+              options={[{ value: "all", label: "카테고리 전체" }, ...CATEGORY_LIST.map((cat) => ({ value: cat, label: cat }))]}
+            />
             <input
               className="tm-input"
               type="search"
@@ -508,23 +510,19 @@ const DayAllView: React.FC<DayAllViewProps> = ({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-            <select
-              className="tm-select"
-              aria-label="카테고리"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-            >
-              <option value="all">카테고리 전체</option>
-              {CATEGORY_LIST.map((cat) => (
-                <option key={cat} value={cat}>{cat}</option>
-              ))}
-            </select>
           </div>
 
           <div className="ws-all__scroll">
             {filteredPlaces.length === 0 ? (
-              <div className="tm-empty">
-                {query || category !== "all" ? "조건에 맞는 장소가 없어요" : "아직 추가된 장소가 없어요"}
+              <div className="tm-empty ws-day__empty">
+                {query || category !== "all" ? (
+                  "조건에 맞는 장소가 없어요"
+                ) : (
+                  <>
+                    <span className="tm-empty__title">아직 추가된 장소가 없어요</span>
+                    <span className="tm-hint">오른쪽 위 '+ 장소 추가'로 가고 싶은 장소를 저장해 보세요</span>
+                  </>
+                )}
               </div>
             ) : (
               <>
@@ -572,7 +570,7 @@ const DayAllView: React.FC<DayAllViewProps> = ({
           )}
 
           {mapLoaded && mapablePlaces.length === 0 && (
-            <div className="ws-all__mapmsg">표시할 장소가 없어요</div>
+            <div className="ws-all__mapmsg ws-all__mapmsg--dim">표시할 장소가 없어요</div>
           )}
         </div>
       </div>

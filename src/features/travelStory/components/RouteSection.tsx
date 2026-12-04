@@ -81,7 +81,7 @@ function RouteSection({ route }: RouteSectionProps) {
       <div className="detail-route-total">
         <span>총 방문</span>
         <span>
-          {`DAY ${currentDay} · ${rows.length}곳`}
+          {`DAY ${currentDay} · ${rows.length}개 장소`}
         </span>
       </div>
     </div>

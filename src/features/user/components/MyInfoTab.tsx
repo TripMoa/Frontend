@@ -3,7 +3,8 @@ import React, { useState } from "react";
 import type { UserProfile } from "../hooks/useUserSetting";
 
 import styles from "../styles/UserSetting.module.css";
-import { Camera, ArrowRight } from "lucide-react";
+import { Camera, ArrowRight } from "lucide-react";
+import TmDateInput from "../../../shared/components/TmDateInput";
 
 type MyInfoTabProps = {
   profile: UserProfile;
@@ -163,8 +164,7 @@ export default function MyInfoTab({
           <label className={styles.label}>
             생년월일<span className={styles.required}>*</span>
           </label>
-          <input
-            type="date"
+          <TmDateInput
             className={`${styles.input} ${
               profile.birthLocked
                 ? styles.inputLocked
@@ -177,8 +177,10 @@ export default function MyInfoTab({
             value={profile.birthDate || ""}
             min="1900-01-01"
             max={new Date().toISOString().split("T")[0]}
-            readOnly={profile.birthLocked}
-            onChange={(e) => updateProfile({ birthDate: e.target.value })}
+            locked={profile.birthLocked}
+            yearDropdown
+            ariaLabel="생년월일"
+            onChange={(v) => updateProfile({ birthDate: v })}
           />
 
           {/* 안내 분리 */}
