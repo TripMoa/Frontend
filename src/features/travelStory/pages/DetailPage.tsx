@@ -449,7 +449,7 @@ function DetailPage({
             </svg>
             <span>{likes}</span>
           </button>
-          <div className="detail-action-tooltip">LIKES</div>
+            <div className="detail-action-tooltip">좋아요</div>
         </div>
 
         {story.type === 'REVIEW' && (
@@ -464,17 +464,17 @@ function DetailPage({
                 <line x1="5" y1="12" x2="19" y2="12" />
               </svg>
             </button>
-            <div className="detail-action-tooltip">USE THIS ITINERARY</div>
+            <div className="detail-action-tooltip">이 일정 사용하기</div>
             {showItineraryMenu && (
               <div className="itinerary-menu">
                 <button className="itinerary-menu-item"
                   onClick={() => { toggleFollow(story.id); setShowItineraryMenu(false); }}>
-                  {isFollowed ? "목록에서 제거" : "SAVED ITINERARIES에 저장"}
+                  {isFollowed ? "목록에서 제거" : "저장한 일정에 담기"}
                 </button>
                 <button className="itinerary-menu-item"
                   onClick={handleUseItinerary}
                   disabled={isCreatingTrip}>
-                  {isCreatingTrip ? "생성 중..." : "USE THIS ITINERARY"}
+                  {isCreatingTrip ? "생성 중..." : "이 일정 사용하기"}
                 </button>
               </div>
             )}
@@ -482,16 +482,16 @@ function DetailPage({
         )}
 
         <div className="detail-date-info">
-          <div className="detail-views-text">{story.views} VIEWS</div>
+          <div className="detail-views-text">조회 {story.views}</div>
           <div className="detail-created-date">{displayDate}</div>
         </div>
       </div>
     </div> 
 
-    {/* 계획한 동선 - route 없으면 숨김 */}
+    {/* 계획한 동선*/}
     {story.type === 'REVIEW' && <RouteSection route={story.route} />}
 
-    {/* 여행 경비 - 숨김이면 표시 안 함 */}
+    {/* 여행 경비*/}
     {story.type === 'REVIEW' && story.showExpense !== false && story.expenses && (
       <div className="detail-expenses">
         <h2 className="detail-expenses-title">여행 경비 총정리</h2>

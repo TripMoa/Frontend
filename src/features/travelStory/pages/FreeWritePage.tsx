@@ -146,9 +146,16 @@ function FreeWritePage({
         </button>
         <div className="write-header">
 
-          <h1 className="write-header-title">
-            {editingStory ? "여행기 수정" : "여행기 쓰기"}
-          </h1>
+          <div>
+            <h1 className="write-header-title">
+              {editingStory ? "여행기 수정" : "여행기 쓰기"}
+            </h1>
+            {!editingStory && (
+              <p style={{ fontSize: "14px", color: "var(--tm-mute)", marginTop: "6px" }}>
+                자유롭게 여행 이야기를 남겨보세요 · 여행 후기는 내 여행에서 쓸 수 있어요
+              </p>
+            )}
+          </div>
 
           <div className="write-header-actions">
             <div className="write-draft-btn-wrapper">

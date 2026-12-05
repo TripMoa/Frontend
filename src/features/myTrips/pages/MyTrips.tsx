@@ -228,7 +228,7 @@ export default function MyTrips() {
                 index={i}
                 status={getTripStatus(trip.tripStartDate, trip.tripEndDate)}
                 onDelete={requestDeleteTrip}
-                isInvited={filter === "invited"}
+                isInvited={filter === "invited" || (currentUser != null && trip.ownerUserId !== currentUser.id)}
                 onWriteReview={async () => {
                   // 이미 작성된 리뷰 있는지 확인
                   const res = await checkReviewExists(trip.tripId);
